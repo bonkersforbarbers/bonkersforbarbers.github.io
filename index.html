@@ -107,7 +107,7 @@ h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
 .mapctl button:hover{background:var(--blue);transform:translateY(-2px)}
 .maplegend{position:absolute;left:12px;top:12px;background:rgba(7,12,28,.86);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--mut);backdrop-filter:blur(6px)}
 .pin{cursor:pointer}
-.pin circle.halo{opacity:0;transition:opacity .15s}
+.pin circle.halo{opacity:0;pointer-events:none;transition:opacity .15s}
 .pin:hover circle.halo,.pin.sel circle.halo{opacity:1}
 /* ---------- cards ---------- */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(282px,1fr));gap:18px;margin-top:26px}
@@ -305,12 +305,46 @@ input:focus,select:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,
 <script>
 /* ============ DATA ============ */
 const BARBERS=[
+ /* Merced, CA — launch area */
  {n:"Marcus T.",a:"450 W Main St, Merced, CA 95340",p:25,lat:37.3004,lng:-120.4836,i:"MT",s:["cut"]},
  {n:"Andre K.", a:"638 W 18th St, Merced, CA 95340",p:30,lat:37.3045,lng:-120.4855,i:"AK",s:["cut","style"]},
- {n:"Diego R.", a:"1125 G St, Merced, CA 95340",   p:28,lat:37.3015,lng:-120.4795,i:"DR",s:["cut"]},
+ {n:"Diego R.", a:"1125 G St, Merced, CA 95340",p:28,lat:37.3015,lng:-120.4795,i:"DR",s:["cut"]},
  {n:"Jamal W.", a:"820 W Olive Ave, Merced, CA 95348",p:25,lat:37.3240,lng:-120.4890,i:"JW",s:["cut"]},
  {n:"Leo M.",   a:"2340 E Yosemite Ave, Merced, CA 95340",p:35,lat:37.3395,lng:-120.4430,i:"LM",s:["style"]},
- {n:"Sam P.",   a:"515 R St, Merced, CA 95341",    p:32,lat:37.2975,lng:-120.4935,i:"SP",s:["cut","style"]}
+ {n:"Sam P.",   a:"515 R St, Merced, CA 95341",p:32,lat:37.2975,lng:-120.4935,i:"SP",s:["cut","style"]},
+ /* Central Valley */
+ {n:"Hector V.",a:"1015 J St, Modesto, CA 95354",p:27,lat:37.6400,lng:-120.9970,i:"HV",s:["cut"]},
+ {n:"Nadia S.", a:"201 E Main St, Turlock, CA 95380",p:38,lat:37.4940,lng:-120.8460,i:"NS",s:["style"]},
+ {n:"Tony B.",  a:"242 E Main St, Stockton, CA 95202",p:26,lat:37.9560,lng:-121.2880,i:"TB",s:["cut"]},
+ {n:"Ray C.",   a:"1444 Fulton St, Fresno, CA 93721",p:29,lat:36.7390,lng:-119.7890,i:"RC",s:["cut","style"]},
+ {n:"Priya N.", a:"7089 N Marks Ave, Fresno, CA 93711",p:42,lat:36.8370,lng:-119.8390,i:"PN",s:["style"]},
+ {n:"Will A.",  a:"1701 19th St, Bakersfield, CA 93301",p:24,lat:35.3760,lng:-119.0200,i:"WA",s:["cut"]},
+ /* Sacramento */
+ {n:"Omar D.",  a:"1050 20th St, Sacramento, CA 95811",p:34,lat:38.5760,lng:-121.4840,i:"OD",s:["cut","style"]},
+ {n:"Grace L.", a:"5635 Freeport Blvd, Sacramento, CA 95822",p:40,lat:38.5230,lng:-121.4890,i:"GL",s:["style"]},
+ /* Bay Area */
+ {n:"Julian O.",a:"2241 Mission St, San Francisco, CA 94110",p:45,lat:37.7610,lng:-122.4190,i:"JO",s:["cut","style"]},
+ {n:"Remy F.",  a:"1400 Haight St, San Francisco, CA 94117",p:55,lat:37.7700,lng:-122.4470,i:"RF",s:["style"]},
+ {n:"Vince A.", a:"580 Green St, San Francisco, CA 94133",p:38,lat:37.7990,lng:-122.4080,i:"VA",s:["cut"]},
+ {n:"Desmond H.",a:"4096 Piedmont Ave, Oakland, CA 94611",p:36,lat:37.8280,lng:-122.2500,i:"DH",s:["cut"]},
+ {n:"Ana R.",   a:"1072 Lincoln Ave, San Jose, CA 95125",p:44,lat:37.3120,lng:-121.9010,i:"AR",s:["style"]},
+ {n:"Kev N.",   a:"150 S 1st St, San Jose, CA 95113",p:33,lat:37.3340,lng:-121.8890,i:"KN",s:["cut"]},
+ /* Central Coast */
+ {n:"Tomas E.", a:"1114 State St, Santa Barbara, CA 93101",p:48,lat:34.4250,lng:-119.7070,i:"TE",s:["cut","style"]},
+ {n:"Dani Q.",  a:"1134 Chorro St, San Luis Obispo, CA 93401",p:39,lat:35.2810,lng:-120.6630,i:"DQ",s:["style"]},
+ /* Los Angeles */
+ {n:"Rico G.",  a:"4311 Melrose Ave, Los Angeles, CA 90029",p:35,lat:34.0836,lng:-118.2940,i:"RG",s:["cut"]},
+ {n:"Malik J.", a:"1512 W 7th St, Los Angeles, CA 90017",p:30,lat:34.0520,lng:-118.2690,i:"MJ",s:["cut"]},
+ {n:"Sloane W.",a:"11916 Wilshire Blvd, Los Angeles, CA 90025",p:60,lat:34.0440,lng:-118.4660,i:"SW",s:["style"]},
+ {n:"Bea C.",   a:"1733 Ocean Park Blvd, Santa Monica, CA 90405",p:52,lat:34.0120,lng:-118.4760,i:"BC",s:["style"]},
+ {n:"Troy D.",  a:"2201 E 4th St, Long Beach, CA 90814",p:28,lat:33.7700,lng:-118.1570,i:"TD",s:["cut"]},
+ /* Inland & desert */
+ {n:"Felix M.", a:"333 N Palm Canyon Dr, Palm Springs, CA 92262",p:46,lat:33.8270,lng:-116.5460,i:"FM",s:["cut","style"]},
+ /* San Diego */
+ {n:"Ezra P.",  a:"3064 University Ave, San Diego, CA 92104",p:31,lat:32.7490,lng:-117.1300,i:"EP",s:["cut"]},
+ {n:"Carmen I.",a:"1050 Garnet Ave, San Diego, CA 92109",p:43,lat:32.7980,lng:-117.2500,i:"CI",s:["style"]},
+ /* North state */
+ {n:"Hank R.",  a:"1735 Market St, Redding, CA 96001",p:23,lat:40.5850,lng:-122.3900,i:"HR",s:["cut"]}
 ];
 const SERVICE={cut:"Haircuts & fades",style:"Styling & color"};
 
@@ -426,12 +460,37 @@ const CA=[[42.00,-124.21],[42.00,-120.00],[39.00,-120.00],[38.999,-119.996],[35.
 [38.00,-122.98],[38.32,-123.07],[38.95,-123.73],[39.55,-123.79],[40.00,-124.11],[40.44,-124.41],
 [41.00,-124.10],[41.75,-124.20],[42.00,-124.21]];
 /* A few landmark cities drawn for orientation. */
-const MARKS=[["San Francisco",37.7749,-122.4194],["Sacramento",38.5816,-121.4944],
-["Los Angeles",34.0522,-118.2437],["San Diego",32.7157,-117.1611],["Fresno",36.7378,-119.7871],
-["Bakersfield",35.3733,-119.0187],["San Jose",37.3382,-121.8863],["Redding",40.5865,-122.3917],
-["Merced",37.3022,-120.4830],["Stockton",37.9577,-121.2908],["Modesto",37.6391,-120.9969],
-["Santa Barbara",34.4208,-119.6982],["Las Vegas",36.1699,-115.1398],["Reno",39.5296,-119.8138]];
+const MARKS=[["San Francisco",37.7749,-122.4194,1],["Sacramento",38.5816,-121.4944,1],
+["Los Angeles",34.0522,-118.2437,1],["San Diego",32.7157,-117.1611,1],["Fresno",36.7378,-119.7871,1],
+["Bakersfield",35.3733,-119.0187,1],["San Jose",37.3382,-121.8863,1],["Redding",40.5865,-122.3917,2],
+["Merced",37.3022,-120.4830,2],["Stockton",37.9577,-121.2908,2],["Modesto",37.6391,-120.9969,2],
+["Santa Barbara",34.4208,-119.6982,2],["Las Vegas",36.1699,-115.1398,2],["Reno",39.5296,-119.8138,2],
+["Oakland",37.8044,-122.2712,2],["Long Beach",33.7701,-118.1937,2],["Palm Springs",33.8303,-116.5453,2],
+["Santa Rosa",38.4404,-122.7141,2],["Salinas",36.6777,-121.6555,2],["Visalia",36.3302,-119.2921,2],
+["San Luis Obispo",35.2828,-120.6596,2],["Eureka",40.8021,-124.1637,2],["Chico",39.7285,-121.8375,2],
+["Riverside",33.9806,-117.3755,2],["Santa Cruz",36.9741,-122.0308,3],["Monterey",36.6002,-121.8947,3],
+["Turlock",37.4947,-120.8466,3],["Yuba City",39.1404,-121.6169,3],["Barstow",34.8958,-117.0173,3],
+["El Centro",32.7920,-115.5631,3],["Ventura",34.2746,-119.2290,3],["Lancaster",34.6868,-118.1542,3]];
 
+/* Simplified major-highway corridors, drawn for orientation. */
+const HWY=[
+ ["I-5",[[42.00,-122.55],[40.59,-122.39],[40.18,-122.24],[39.14,-122.01],[38.58,-121.49],
+   [37.96,-121.29],[37.47,-121.13],[37.06,-120.85],[36.00,-119.96],[35.21,-119.32],
+   [34.90,-118.90],[34.39,-118.54],[34.05,-118.24],[33.75,-117.87],[33.13,-117.30],[32.72,-117.16]]],
+ ["US-101",[[42.00,-124.20],[40.80,-124.16],[39.15,-123.21],[38.44,-122.71],[37.77,-122.42],
+   [37.34,-121.89],[36.68,-121.66],[35.63,-120.69],[35.28,-120.66],[34.64,-120.46],
+   [34.42,-119.70],[34.27,-119.23],[34.05,-118.24]]],
+ ["I-80",[[37.77,-122.42],[37.80,-122.27],[38.10,-122.26],[38.25,-122.04],[38.54,-121.74],
+   [38.58,-121.49],[38.90,-121.08],[39.33,-120.18],[39.53,-119.81]]],
+ ["CA-99",[[40.18,-122.24],[39.73,-121.84],[39.14,-121.62],[38.58,-121.49],[37.96,-121.29],
+   [37.64,-121.00],[37.49,-120.85],[37.30,-120.48],[36.96,-120.06],[36.74,-119.79],
+   [36.33,-119.29],[35.37,-119.02]]],
+ ["I-10",[[34.02,-118.49],[34.05,-118.24],[34.11,-117.29],[33.83,-116.55],[33.72,-116.22],[33.61,-114.60]]],
+ ["I-15",[[32.72,-117.16],[33.49,-117.15],[33.98,-117.38],[34.11,-117.29],[34.54,-117.29],
+   [34.90,-117.02],[35.47,-115.90],[36.17,-115.14]]],
+ ["I-40",[[34.90,-117.02],[34.84,-116.08],[34.83,-114.60]]],
+ ["US-395",[[34.90,-117.02],[35.62,-117.67],[36.60,-118.06],[37.37,-118.40],[38.26,-119.23],[39.53,-119.81]]]
+];
 const MAPW=1000, MAPH=460;
 let view={lat:37.30,lng:-120.48,z:26};   /* z = pixels per degree of latitude */
 
@@ -451,25 +510,41 @@ let shown=[], here=null, hereName="", selected=-1;
 function drawMap(){
   const svg=document.getElementById('map'); if(!svg) return;
   let o='<defs><radialGradient id="glow" cx="50%" cy="50%" r="50%">'
-   +'<stop offset="0%" stop-color="#3b82f6" stop-opacity=".40"/>'
+   +'<stop offset="0%" stop-color="#3b82f6" stop-opacity=".16"/>'
    +'<stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/></radialGradient></defs>';
-  o+=`<rect width="${MAPW}" height="${MAPH}" fill="#070c1c"/>`;
+  o+=`<rect width="${MAPW}" height="${MAPH}" fill="#040a1a"/>`;
   /* graticule */
   for(let la=32;la<=42;la++){const p=proj(la,view.lng);
-    o+=`<line x1="0" y1="${p[1].toFixed(1)}" x2="${MAPW}" y2="${p[1].toFixed(1)}" stroke="#13224a" stroke-width="1"/>`;}
+    o+=`<line x1="0" y1="${p[1].toFixed(1)}" x2="${MAPW}" y2="${p[1].toFixed(1)}" stroke="#0d1a38" stroke-width="1"/>`;}
   for(let ln=-125;ln<=-113;ln++){const p=proj(view.lat,ln);
-    o+=`<line x1="${p[0].toFixed(1)}" y1="0" x2="${p[0].toFixed(1)}" y2="${MAPH}" stroke="#13224a" stroke-width="1"/>`;}
-  /* state */
-  o+='<path d="M'+CA.map(c=>proj(c[0],c[1]).map(v=>v.toFixed(1)).join(',')).join('L')
-   +'Z" fill="#0d1733" stroke="none"/>';
-  o+='<path d="M'+CA.map(c=>proj(c[0],c[1]).map(v=>v.toFixed(1)).join(',')).join('L')
-   +'Z" fill="none" stroke="#2f4f9e" stroke-width="1.6"/>';
-  /* landmark cities, only while zoomed out enough to need orientation */
-  if(view.z<210){
-    MARKS.forEach(m=>{const p=proj(m[1],m[2]);
+    o+=`<line x1="${p[0].toFixed(1)}" y1="0" x2="${p[0].toFixed(1)}" y2="${MAPH}" stroke="#0d1a38" stroke-width="1"/>`;}
+  /* land */
+  const capath='M'+CA.map(c=>proj(c[0],c[1]).map(v=>v.toFixed(1)).join(',')).join('L')+'Z';
+  o+=`<path d="${capath}" fill="#16274f" stroke="none"/>`;
+  /* highway corridors */
+  HWY.forEach(hw=>{
+    const pts=hw[1].map(c=>proj(c[0],c[1]));
+    if(pts.every(p=>p[0]<-60||p[0]>MAPW+60||p[1]<-60||p[1]>MAPH+60)) return;
+    const d='M'+pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L');
+    o+=`<path d="${d}" fill="none" stroke="#24407e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(view.z>14&&view.z<260){
+      const mid=pts[Math.floor(pts.length/2)];
+      if(mid[0]>26&&mid[0]<MAPW-26&&mid[1]>16&&mid[1]<MAPH-16)
+        o+=`<text x="${mid[0].toFixed(1)}" y="${(mid[1]-5).toFixed(1)}" font-size="10" fill="#4a68ad" text-anchor="middle" font-family="sans-serif" style="paint-order:stroke" stroke="#040a1a" stroke-width="3">${esc(hw[0])}</text>`;
+    }
+  });
+  /* state border on top of the fills */
+  o+=`<path d="${capath}" fill="none" stroke="#3a5ba8" stroke-width="1.7"/>`;
+  /* landmark cities, thinned out as you zoom in */
+  if(view.z<260){
+    const maxTier = view.z<9 ? 1 : view.z<40 ? 2 : 3;
+    MARKS.forEach(m=>{
+      if(m[3]>maxTier) return;
+      const p=proj(m[1],m[2]);
       if(p[0]<-40||p[0]>MAPW+40||p[1]<-20||p[1]>MAPH+20) return;
-      o+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="#3b5ea8"/>`
-       +`<text x="${(p[0]+7).toFixed(1)}" y="${(p[1]+4).toFixed(1)}" font-size="11.5" fill="#6d84bb" font-family="sans-serif">${esc(m[0])}</text>`;});
+      const r=m[3]===1?3.2:2.3;
+      o+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="#5f7cc0"/>`
+       +`<text x="${(p[0]+7).toFixed(1)}" y="${(p[1]+4).toFixed(1)}" font-size="${m[3]===1?12:11}" fill="${m[3]===1?'#8aa3d8':'#6d84bb'}" font-family="sans-serif" style="paint-order:stroke" stroke="#040a1a" stroke-width="2.5">${esc(m[0])}</text>`;});
   }
   /* 100-mile ring around the visitor */
   if(here){
@@ -809,7 +884,11 @@ function nearestTo(){
         L=document.getElementById("r-list"), lg=document.getElementById("legend");
   fitView();
   t.textContent="Barbers nearest to you";
-  c.textContent=here?`Nothing within 100 miles of ${hereName}. The closest is ${list[0].d.toFixed(0)} miles away, in Merced, CA.`:"";
+  const near=list[0], parts=near.a.split(",");
+  const nearCity=parts.length>=3
+    ? parts[parts.length-2].trim()+", "+parts[parts.length-1].trim().split(/\s+/)[0]
+    : near.a;
+  c.textContent=here?`Nothing within 100 miles of ${hereName}. The closest is ${near.d.toFixed(0)} miles away, in ${nearCity}.`:"";
   lg.textContent="Nearest barbers";
   L.innerHTML='<div class="grid">'+list.map((b,i)=>`
       <article class="card" id="card${i}">
