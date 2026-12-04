@@ -1231,8 +1231,7 @@ function renderResults(){
             <button class="btn sm ghost" onclick="openMsgFor(${i})">Message</button>
           </div>
         </div>
-      </article>`).join("")+'</div>'
-      +`<p class="note" style="margin-top:18px">Boosted profiles are paid placement and appear first. Everyone else is listed by distance. Preview listings &mdash; real barbers appear here at launch.</p>`;
+      </article>`).join("")+'</div>';
   }else{
     t.textContent=`No ${need==="style"?"hair stylists":"barbers"} near ${hereName}`;
     c.textContent=`0 within 100 miles of ${hereName}.`;
@@ -1280,8 +1279,7 @@ function nearestTo(){
             <button class="btn sm ghost" onclick="openMsgFor(${i})">Message</button>
           </div>
         </div>
-      </article>`).join("")+'</div>'
-      +`<p class="note" style="margin-top:18px">Boosted profiles are paid placement and appear first. Everyone else is listed by distance. Preview listings &mdash; real barbers appear here at launch.</p>`;
+      </article>`).join("")+'</div>';
   drawMap();
 }
 function pick(i){
