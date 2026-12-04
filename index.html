@@ -270,6 +270,52 @@ input:focus,select:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,
   </div>
 </section>
 
+
+<!-- ============ ADVERTISER SIGN UP ============ -->
+<section id="s-ads" class="screen">
+  <div class="wrap" style="padding-top:44px;max-width:640px">
+    <p class="step">Advertise with us</p>
+    <h2 id="ad-title">Reach barbers and their clients</h2>
+    <p class="sub" id="ad-sub" style="margin-bottom:26px">Tell us what you sell and we'll come to you when ad slots open in your area.</p>
+    <div class="panel" id="ad-form">
+      <div class="fields">
+        <div><label for="a1">Business name</label><input id="a1" type="text" placeholder="e.g. Oak &amp; Steel Clippers"></div>
+        <div><label for="a2">Your name</label><input id="a2" type="text" placeholder="Who should we talk to?"></div>
+        <div><label for="a3">Contact email</label><input id="a3" type="email" placeholder="you@example.com"></div>
+        <div><label for="a4">What do you sell?</label><select id="a4">
+          <option>Clippers, shears and tools</option>
+          <option>Hair and grooming products</option>
+          <option>Barber and salon furniture</option>
+          <option>Training, courses or schools</option>
+          <option>A local business near barbers</option>
+          <option>Something else</option></select></div>
+        <div class="two">
+          <div><label for="a5">Where should it run?</label><select id="a5">
+            <option>Search results</option>
+            <option>Barber and stylist profiles</option>
+            <option>Both</option></select></div>
+          <div><label for="a6">Monthly budget</label><select id="a6">
+            <option>Under $250</option><option>$250 to $1,000</option>
+            <option>$1,000 to $5,000</option><option>Over $5,000</option>
+            <option>Not sure yet</option></select></div>
+        </div>
+        <div><label for="a7">Cities or regions you want to reach</label><input id="a7" type="text" placeholder="e.g. Merced, Modesto, Fresno"></div>
+      </div>
+      <button class="btn" style="width:100%;margin-top:22px" onclick="submitAd()">Register my interest</button>
+      <p class="note" id="ad-note">No payment is taken and no ad goes live from this form.</p>
+    </div>
+    <div class="panel" id="ad-done" style="display:none">
+      <h3>You're on the list</h3>
+      <p class="muted" style="margin-top:10px" id="ad-done-line"></p>
+      <div id="ad-summary" style="margin-top:14px"></div>
+      <p class="note">We're not selling ad space yet. Ads open once there are enough barbers and clients in a city to be worth your money, and we'll email you before that happens. Nothing has been charged.</p>
+      <div class="stack" style="margin-top:8px"><button class="btn ghost" onclick="go('home')">Back to the start</button></div>
+    </div>
+    <div style="text-align:center"><button class="back" onclick="go('home')">&larr; Back</button></div>
+    <div style="height:40px"></div>
+  </div>
+</section>
+
 <!-- ============ PARTNERS ============ -->
 <section id="s-partners" class="screen">
   <div class="wrap" style="padding-top:44px">
@@ -288,7 +334,8 @@ input:focus,select:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,
       <div class="panel">
         <h3>Advertisers</h3>
         <p class="muted" style="margin-top:10px">Once the barber and client side is busy enough to be worth your money, we'll sell placement to brands that barbers actually use — clippers, chairs, product lines.</p>
-        <p class="note">We are not selling ad space yet.</p>
+        <p class="note">We are not selling ad space yet &mdash; register now and we'll come to you when it opens.</p>
+        <div style="margin-top:14px"><button class="btn sm" onclick="go('ads')">Advertise with us</button></div>
       </div>
     </div>
     <div class="panel" style="margin-top:20px;text-align:center">
@@ -603,7 +650,7 @@ let boost=null;         /* true | false */
 let role=null;          /* barber | stylist | shop | salon */
 let proName="";
 
-const SCREENS=["home","results","signup","dash","partners"];
+const SCREENS=["home","results","signup","dash","ads","partners"];
 function showScreen(id){
   SCREENS.forEach(s=>document.getElementById("s-"+s).classList.toggle("on",s===id));
   window.scrollTo(0,0);
@@ -616,6 +663,7 @@ function go(where){
   if(where==="results"){showScreen("results");navOn("clients");return;}
   if(where==="dash"){showScreen("dash");navOn("pros");return;}
   if(where==="signup"){showScreen("signup");navOn("pros");return;}
+  if(where==="ads"){resetAd();showScreen("ads");navOn("partners");return;}
   if(where==="partners"){showScreen("partners");navOn("partners");return;}
   showScreen("home");
   navOn(where==="clients"||where==="need"||where==="loc"?"clients":where==="pros"||where==="boost"||where==="role"?"pros":"home");
@@ -633,6 +681,7 @@ function render(step){
       <div class="stack">
         <button class="btn" onclick="go('need')">I need a haircut or hair care</button>
         <button class="btn" onclick="go('boost')">I'm a pro looking for clients</button>
+        <button class="btn ghost" onclick="go('ads')">I want to advertise on the app</button>
       </div>
       <div class="bens">
         <span class="ben"><i class="dot"></i>Free for clients</span>
@@ -1020,6 +1069,44 @@ function toggleBoost(){
   boost=!boost;
   document.getElementById("d-plan").textContent=boost?"Boost \u2014 $20/month":"Free profile";
   document.getElementById("d-boost").innerHTML=boostCard();
+}
+
+
+/* ============ ADVERTISER SIGN UP ============ */
+function resetAd(){
+  ["a1","a2","a3","a7"].forEach(id=>{const e=document.getElementById(id); if(e){e.value="";flag(id,false);}});
+  const f=document.getElementById("ad-form"), d=document.getElementById("ad-done"),
+        n=document.getElementById("ad-note");
+  if(f) f.style.display="";
+  if(d) d.style.display="none";
+  if(n){n.textContent="No payment is taken and no ad goes live from this form.";n.style.color="";}
+}
+function submitAd(){
+  const note=document.getElementById("ad-note");
+  const noName=!val("a1"), noMail=!val("a3");
+  flag("a1",noName); flag("a3",noMail);
+  if(noName||noMail){
+    note.textContent = noName&&noMail ? "Please add your business name and a contact email."
+                     : noName ? "Please add your business name." : "Please add a contact email.";
+    note.style.color="#fca5a5";
+    const first=document.getElementById(noName?"a1":"a3"); if(first) first.focus();
+    return;
+  }
+  const biz=val("a1"), who=val("a2")||"\u2014", mail=val("a3"),
+        sells=val("a4"), where=val("a5"), budget=val("a6"), areas=val("a7")||"\u2014";
+  document.getElementById("ad-done-line").textContent =
+    (who!=="\u2014" ? `Thanks ${who} \u2014 ` : "")
+    + (who!=="\u2014" ? `we've got ` : `We've got `) + `${biz} down for advertising on Bonkers for Barbers.`;
+  document.getElementById("ad-summary").innerHTML=`
+    <div class="rowline"><span class="muted">Business</span><span>${esc(biz)}</span></div>
+    <div class="rowline"><span class="muted">Contact</span><span>${esc(mail)}</span></div>
+    <div class="rowline"><span class="muted">Sells</span><span>${esc(sells)}</span></div>
+    <div class="rowline"><span class="muted">Placement</span><span>${esc(where)}</span></div>
+    <div class="rowline"><span class="muted">Budget</span><span>${esc(budget)}</span></div>
+    <div class="rowline"><span class="muted">Areas</span><span>${esc(areas)}</span></div>`;
+  document.getElementById("ad-form").style.display="none";
+  document.getElementById("ad-done").style.display="";
+  window.scrollTo(0,0);
 }
 
 /* ============ START ============ */
