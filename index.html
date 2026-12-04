@@ -590,10 +590,17 @@ function drawMap(){
   /* landmark cities, thinned out as you zoom in */
   if(view.z<260){
     const maxTier = view.z<9 ? 1 : view.z<40 ? 2 : 3;
+    const taken=[];
     MARKS.forEach(m=>{
       if(m[3]>maxTier) return;
       const p=proj(m[1],m[2]);
       if(p[0]<-40||p[0]>MAPW+40||p[1]<-20||p[1]>MAPH+20) return;
+      if(shown.some(bb=>{const q=proj(bb.lat,bb.lng);
+            return Math.abs(q[0]-p[0])<54&&Math.abs(q[1]-p[1])<26;})) return;
+      if(here){const c=proj(here[0],here[1]);
+        if(Math.abs(c[0]-p[0])<60&&Math.abs(c[1]-p[1])<30) return;}
+      if(taken.some(u=>Math.abs(u[0]-p[0])<92&&Math.abs(u[1]-p[1])<15)) return;
+      taken.push(p);
       const r=m[3]===1?3.2:2.3;
       o+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r}" fill="#5f7cc0"/>`
        +`<text x="${(p[0]+7).toFixed(1)}" y="${(p[1]+4).toFixed(1)}" font-size="${m[3]===1?12:11}" fill="${m[3]===1?'#8aa3d8':'#6d84bb'}" font-family="sans-serif" style="paint-order:stroke" stroke="#040a1a" stroke-width="2.5">${esc(m[0])}</text>`;});
@@ -618,7 +625,7 @@ function drawMap(){
      +`<circle cx="${p[0].toFixed(1)}" cy="${(p[1]-16).toFixed(1)}" r="4.1" fill="#eaf0ff"/>`
      +`<title>${esc(b.n)} \u2014 ${esc(b.a)}</title></g>`;});
   /* pin name labels, only when they will not collide */
-  if(shown.length&&view.z>160){
+  if(shown.length&&view.z>40){
     const used=[];
     shown.forEach((b,i)=>{const p=proj(b.lat,b.lng);
       const x=p[0],y=p[1]+17;
@@ -876,20 +883,11 @@ function searchCity(ev){
 
 function fitView(){
   if(!here){view={lat:37.3,lng:-120.48,z:26};return;}
-  if(!shown.length){
-    view.lat=here[0]; view.lng=here[1];
-    view.z=(MAPH*0.78)/((100/69)*2.2);     /* frame the empty 100-mile radius */
-    return;
-  }
-  let laMin=here[0],laMax=here[0],lnMin=here[1],lnMax=here[1];
-  shown.forEach(b=>{laMin=Math.min(laMin,b.lat);laMax=Math.max(laMax,b.lat);
-                    lnMin=Math.min(lnMin,b.lng);lnMax=Math.max(lnMax,b.lng);});
-  view.lat=(laMin+laMax)/2; view.lng=(lnMin+lnMax)/2;
-  const k=Math.cos(view.lat*Math.PI/180);
-  const laSpan=Math.max(laMax-laMin,0.004);
-  const lnSpan=Math.max((lnMax-lnMin)*k,0.004);
-  view.z=Math.max(2,Math.min(26000,
-    Math.min((MAPH*0.62)/laSpan,(MAPW*0.62)/lnSpan)));
+  /* Always frame the whole 100-mile radius, with or without results, so the
+     circle is on screen and you can see how much ground it covers. */
+  view.lat=here[0]; view.lng=here[1];
+  const ringDeg=100/69;                       /* 100 miles, in degrees of latitude */
+  view.z=(MAPH*0.84)/(2*ringDeg);
 }
 
 function renderResults(){
