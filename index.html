@@ -120,6 +120,10 @@ h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
 .card{position:relative}
 .card.boosted{border-color:rgba(147,180,255,.5);box-shadow:0 0 0 1px rgba(59,130,246,.22),0 10px 30px rgba(0,0,0,.4)}
 .card.boosted .thumb{background:linear-gradient(135deg,#1b2f66,#101d44)}
+.mbadge{position:absolute;top:10px;right:10px;z-index:2;font-size:10.5px;font-weight:800;letter-spacing:.05em;
+  text-transform:uppercase;background:#059669;color:#fff;padding:4px 9px;border-radius:999px;
+  box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.card.minecard{border-color:rgba(52,211,153,.55);box-shadow:0 0 0 1px rgba(52,211,153,.3),0 10px 30px rgba(0,0,0,.4)}
 .bbadge{position:absolute;top:10px;right:10px;z-index:2;font-size:10.5px;font-weight:800;letter-spacing:.06em;
   text-transform:uppercase;background:var(--blue);color:#fff;padding:4px 9px;border-radius:999px;
   box-shadow:0 3px 10px rgba(0,0,0,.45)}
@@ -344,6 +348,7 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
         <p class="muted" style="margin-top:10px" id="d-msgs">No new messages.</p>
       </div>
     </div>
+    <div class="panel" style="margin-top:20px" id="d-live"></div>
     <div class="boost" style="margin-top:20px" id="d-boost"></div>
     <div class="panel" style="margin-top:20px">
       <h3>Your profile</h3>
@@ -836,8 +841,8 @@ function drawMap(){
   shown.forEach((b,i)=>{const p=proj(b.lat,b.lng);
     o+=`<g class="pin ${i===selected?'sel':''}" onclick="pick(${i})">`
      +`<circle class="halo" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="19" fill="#3b82f6" opacity=".3"/>`
-     +`<path d="M${p[0].toFixed(1)} ${(p[1]+2).toFixed(1)} c-7-9-11-13-11-18 a11 11 0 1 1 22 0 c0 5-4 9-11 18z" fill="${b.bo?'#f8c24a':'#1d4ed8'}" stroke="#eaf0ff" stroke-width="${b.bo?2.2:1.8}"/>`
-     +`<circle cx="${p[0].toFixed(1)}" cy="${(p[1]-16).toFixed(1)}" r="4.1" fill="${b.bo?'#3b2a05':'#eaf0ff'}"/>`
+     +`<path d="M${p[0].toFixed(1)} ${(p[1]+2).toFixed(1)} c-7-9-11-13-11-18 a11 11 0 1 1 22 0 c0 5-4 9-11 18z" fill="${b.mine?'#34d399':b.bo?'#f8c24a':'#1d4ed8'}" stroke="#eaf0ff" stroke-width="${b.bo?2.2:1.8}"/>`
+     +`<circle cx="${p[0].toFixed(1)}" cy="${(p[1]-16).toFixed(1)}" r="4.1" fill="${b.mine?'#053b28':b.bo?'#3b2a05':'#eaf0ff'}"/>`
      +`<title>${esc(b.n)} \u2014 ${esc(b.a)}</title></g>`;});
   /* pin name labels, only when they will not collide */
   if(shown.length&&view.z>40){
@@ -1218,8 +1223,8 @@ function renderResults(){
       ? `${shown.length} within 100 miles &nbsp;·&nbsp; <span style="color:#f8c24a">●</span> Boosted`
       : `${shown.length} within 100 miles`;
     L.innerHTML='<div class="grid">'+shown.map((b,i)=>`
-      <article class="card ${i===selected?'sel':''}${b.bo?' boosted':''}" id="card${i}">
-        ${b.bo?'<span class="bbadge">Boosted</span>':''}
+      <article class="card ${i===selected?'sel':''}${b.mine?' minecard':b.bo?' boosted':''}" id="card${i}">
+        ${b.mine?'<span class="mbadge">Your listing</span>':b.bo?'<span class="bbadge">Boosted</span>':''}
         <div class="thumb"><span>${esc(b.i)}</span></div>
         <div class="cbody">
           <h3>${esc(b.n)}</h3>
@@ -1266,8 +1271,8 @@ function nearestTo(){
   c.textContent=here?`Nothing within 100 miles of ${hereName}. The closest is ${near.d.toFixed(0)} miles away, in ${nearCity}.`:"";
   lg.textContent="Nearest barbers";
   L.innerHTML='<div class="grid">'+list.map((b,i)=>`
-      <article class="card${b.bo?' boosted':''}" id="card${i}">
-        ${b.bo?'<span class="bbadge">Boosted</span>':''}
+      <article class="card${b.mine?' minecard':b.bo?' boosted':''}" id="card${i}">
+        ${b.mine?'<span class="mbadge">Your listing</span>':b.bo?'<span class="bbadge">Boosted</span>':''}
         <div class="thumb"><span>${esc(b.i)}</span></div>
         <div class="cbody">
           <h3>${esc(b.n)}</h3>
@@ -1314,14 +1319,18 @@ function buildSignup(){
         <div><label for="f5">ZIP</label><input id="f5" type="text" placeholder="95340"></div>
       </div>
       <div><label for="f6">Contact email</label><input id="f6" type="email" placeholder="you@example.com"></div>
-      <div><label for="f7">Chairs working here</label><input id="f7" type="text" placeholder="e.g. 4"></div>`;
+      <div class="two">
+        <div><label for="f7">Chairs working here</label><input id="f7" type="text" placeholder="e.g. 4"></div>
+        <div><label for="f9">Starting price for a cut</label><input id="f9" type="text" placeholder="e.g. 25"></div>
+      </div>`;
   }else{
     f.innerHTML=`
       <div><label for="f1">Your name</label><input id="f1" type="text" placeholder="e.g. Marcus T."></div>
       <div><label for="f2">I am a</label><select id="f2">
         <option${role==="barber"?" selected":""}>Barber</option>
         <option${role==="stylist"?" selected":""}>Hair stylist</option></select></div>
-      <div><label for="f3">Where you work</label><input id="f3" type="text" placeholder="Shop or salon name, or Independent"></div>
+      <div><label for="f3">Street address</label><input id="f3" type="text" placeholder="e.g. 450 W Main St"></div>
+      <div><label for="f8">Shop or salon name <span style="font-weight:400;color:var(--mut2)">(optional)</span></label><input id="f8" type="text" placeholder="Leave blank if independent"></div>
       <div class="two">
         <div><label for="f4">City</label><input id="f4" type="text" placeholder="Merced"></div>
         <div><label for="f5">ZIP</label><input id="f5" type="text" placeholder="95340"></div>
@@ -1336,39 +1345,115 @@ function flag(id,on){
   e.style.borderColor = on ? "#ef4444" : "";
   e.style.boxShadow   = on ? "0 0 0 3px rgba(239,68,68,.18)" : "";
 }
+function initialsOf(s){
+  const w=String(s||"").trim().split(/\s+/).filter(Boolean);
+  if(!w.length) return "??";
+  return ((w[0][0]||"")+(w.length>1?(w[w.length-1][0]||""):"")).toUpperCase();
+}
+/* A street address can't be geocoded without a lookup service, so a new profile
+   sits at its city or ZIP centre, nudged a little so two profiles in the same
+   town don't land on the exact same pixel. The address shown is what they typed. */
+function placeFor(cityText,zipText){
+  const found = lookup(cityText) || lookup(zipText);
+  if(!found) return null;
+  const seed=String(cityText||"")+String(zipText||"");
+  let n=0; for(let i=0;i<seed.length;i++) n=(n*31+seed.charCodeAt(i))>>>0;
+  const dLat=(((n%1000)/1000)-0.5)*0.016;          /* up to ~0.55 mi */
+  const dLng=((((n>>10)%1000)/1000)-0.5)*0.020;
+  return {lat:found.c[0]+dLat, lng:found.c[1]+dLng, label:found.label};
+}
+
+let myListing=null;          /* the profile this pro just registered */
+
 function submitPro(){
   const noteEl=document.getElementById("su-note");
+  const nameMissing=!val("f1"), mailMissing=!val("f6");
+  const cityText=val("f4"), zipText=val("f5");
+  const spot=placeFor(cityText,zipText);
+  flag("f1",nameMissing); flag("f6",mailMissing);
+  flag("f4",!spot); flag("f5",!spot);
   if(noteEl){
-    const nameMissing=!val("f1"), mailMissing=!val("f6");
-    flag("f1",nameMissing); flag("f6",mailMissing);
-    if(nameMissing||mailMissing){
-      noteEl.textContent = nameMissing&&mailMissing
-        ? "Please add your "+(ROLES[role].biz?"business name":"name")+" and a contact email."
-        : nameMissing ? "Please add your "+(ROLES[role].biz?"business name":"name")+"."
-                      : "Please add a contact email.";
+    if(nameMissing||mailMissing||!spot){
+      noteEl.textContent =
+        (nameMissing||mailMissing)
+          ? (nameMissing&&mailMissing
+              ? "Please add your "+(ROLES[role].biz?"business name":"name")+" and a contact email."
+              : nameMissing ? "Please add your "+(ROLES[role].biz?"business name":"name")+"."
+                            : "Please add a contact email.")
+          : "We couldn't find that city or ZIP, so clients wouldn't be able to find you. Try a city name or a 5-digit ZIP.";
       noteEl.style.color="#fca5a5";
-      const first=document.getElementById(nameMissing?"f1":"f6"); if(first) first.focus();
+      const first=document.getElementById(nameMissing?"f1":mailMissing?"f6":"f4");
+      if(first) first.focus();
       return;
     }
     noteEl.textContent="Nothing is charged and no account is created in this version.";
     noteEl.style.color="";
   }
+
   proName=val("f1");
-  const city=val("f4")||"—", type=val("f2")||ROLES[role].label,
-        where=val("f3")||"—", price=val("f7")||"—", email=val("f6")||"—";
-  document.getElementById("d-who").textContent=`${proName} · ${type}${city!=="—"?" · "+city:""}`;
+  const typeLabel=val("f2")||ROLES[role].label;
+  const street=val("f3")||"";
+  const worksAt=val("f8")||"";
+  const chairs=val("f7")||"";
+  const price=parseFloat(ROLES[role].biz?val("f9"):val("f7"));
+  const email=val("f6")||"—";
+  const kind=/salon|stylist/i.test(typeLabel) ? "stylist" : "barber";
+  const cityLabel=spot.label;
+  const fullAddr=[street,cityText||cityLabel].filter(Boolean).join(", ")
+                 + (zipText?" "+zipText:"");
+
+  /* put them in the real listings, so a client search actually finds them */
+  const entry={
+    n:proName, t:kind, a:fullAddr||cityLabel,
+    p:isFinite(price)&&price>0?price:(kind==="stylist"?45:30),
+    lat:spot.lat, lng:spot.lng, i:initialsOf(proName),
+    s:kind==="stylist"?["Cut & colour","Blow-dry"]:["Fades","Beard trim"],
+    city:cityLabel, mine:1
+  };
+  if(boost) entry.bo=1;
+  const at=myListing?BARBERS.indexOf(myListing):-1;
+  if(at>=0) BARBERS.splice(at,1,entry); else BARBERS.push(entry);
+  myListing=entry;
+
+  document.getElementById("d-who").textContent=
+    `${proName} · ${typeLabel} · ${cityLabel}`;
   document.getElementById("d-plan").textContent=boost?"Boost — $20/month":"Free profile";
   document.getElementById("d-profile").innerHTML=`
     <div class="rowline"><span class="muted">Name</span><span>${esc(proName)}</span></div>
-    <div class="rowline"><span class="muted">Type</span><span>${esc(type)}</span></div>
-    <div class="rowline"><span class="muted">${ROLES[role].biz?"Address":"Works at"}</span><span>${esc(where)}</span></div>
-    <div class="rowline"><span class="muted">City</span><span>${esc(city)}</span></div>
+    <div class="rowline"><span class="muted">Type</span><span>${esc(typeLabel)}</span></div>
+    <div class="rowline"><span class="muted">Address</span><span>${esc(entry.a)}</span></div>
+    ${worksAt?`<div class="rowline"><span class="muted">Works at</span><span>${esc(worksAt)}</span></div>`:""}
+    ${ROLES[role].biz&&chairs?`<div class="rowline"><span class="muted">Chairs</span><span>${esc(chairs)}</span></div>`:""}
+    <div class="rowline"><span class="muted">From</span><span>$${entry.p}</span></div>
     <div class="rowline"><span class="muted">Contact</span><span>${esc(email)}</span></div>
-    <div class="rowline"><span class="muted">${ROLES[role].biz?"Chairs":"From"}</span><span>${ROLES[role].biz?esc(price):"$"+esc(price)}</span></div>
-    <div class="rowline"><span class="muted">Service area</span><span>Within 5 miles</span></div>`;
+    <div class="rowline"><span class="muted">Listing</span><span class="pill">Live in ${esc(cityLabel)}</span></div>`;
   document.getElementById("d-boost").innerHTML=boostCard();
+  const lv=document.getElementById("d-live");
+  if(lv) lv.innerHTML=
+    `<h3>You're on the map</h3>
+     <p class="muted" style="margin-top:9px">Clients searching near ${esc(cityLabel)} will see
+      <strong>${esc(proName)}</strong> at ${esc(entry.a)}${boost?", at the top of the list because Boost is on":""}.</p>
+     <div style="margin-top:16px"><button class="btn sm" onclick="viewMyListing()">See how clients see me</button></div>`;
   go("dash");
 }
+
+/* run a real client search on their own town and jump to their card */
+function viewMyListing(){
+  if(!myListing) return;
+  need="all";
+  here=[myListing.lat,myListing.lng];
+  hereName=myListing.city||myListing.a;
+  let list=BARBERS.map(b=>Object.assign({},b,{d:miles(here[0],here[1],b.lat,b.lng)}))
+                  .filter(b=>b.d<=100);
+  list.sort((a,b)=>(b.bo?1:0)-(a.bo?1:0)||a.d-b.d);
+  shown=list; selected=list.findIndex(b=>b.mine);
+  fitView(); renderResults(); showScreen("results"); navOn("pros");
+  if(selected>=0) setTimeout(()=>{
+    const el=document.getElementById("card"+selected);
+    if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
+  },260);
+}
+
 function boostCard(){
   return boost?`
       <h3>Boost is on</h3>
