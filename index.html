@@ -120,12 +120,6 @@ h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
 .card{position:relative}
 .card.boosted{border-color:rgba(147,180,255,.5);box-shadow:0 0 0 1px rgba(59,130,246,.22),0 10px 30px rgba(0,0,0,.4)}
 .card.boosted .thumb{background:linear-gradient(135deg,#1b2f66,#101d44)}
-.vbadge{position:absolute;top:10px;right:10px;z-index:2;display:flex;align-items:center;gap:5px;
-  font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
-  background:rgba(13,26,58,.92);color:#7fd1a6;border:1px solid rgba(127,209,166,.45);
-  padding:4px 9px 4px 7px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.45)}
-.adtag{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#d9a93f;
-  border:1px solid rgba(217,169,63,.4);border-radius:999px;padding:2px 8px}
 .bbadge{position:absolute;top:10px;right:10px;z-index:2;font-size:10.5px;font-weight:800;letter-spacing:.06em;
   text-transform:uppercase;background:var(--blue);color:#fff;padding:4px 9px;border-radius:999px;
   box-shadow:0 3px 10px rgba(0,0,0,.45)}
@@ -574,48 +568,48 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
 /* ============ DATA ============ */
 const BARBERS=[
  /* ---- Merced, CA: launch area ---- */
- {v:1,bo:1,n:"Marcus T.",t:"barber", a:"450 W Main St, Merced, CA 95340",p:25,lat:37.3004,lng:-120.4836,i:"MT",s:["Fades","Beard trim"]},
+ {bo:1,n:"Marcus T.",t:"barber", a:"450 W Main St, Merced, CA 95340",p:25,lat:37.3004,lng:-120.4836,i:"MT",s:["Fades","Beard trim"]},
  {n:"Andre K.", t:"barber", a:"638 W 18th St, Merced, CA 95340",p:30,lat:37.3045,lng:-120.4855,i:"AK",s:["Fades","Kids' cuts"]},
- {v:1,n:"Diego R.", t:"barber", a:"1125 G St, Merced, CA 95340",p:28,lat:37.3015,lng:-120.4795,i:"DR",s:["Scissor cuts","Hot towel shave"]},
- {v:1,n:"Jamal W.", t:"barber", a:"820 W Olive Ave, Merced, CA 95348",p:25,lat:37.3240,lng:-120.4890,i:"JW",s:["Fades","Line-ups"]},
+ {n:"Diego R.", t:"barber", a:"1125 G St, Merced, CA 95340",p:28,lat:37.3015,lng:-120.4795,i:"DR",s:["Scissor cuts","Hot towel shave"]},
+ {n:"Jamal W.", t:"barber", a:"820 W Olive Ave, Merced, CA 95348",p:25,lat:37.3240,lng:-120.4890,i:"JW",s:["Fades","Line-ups"]},
  {n:"Sam P.",   t:"barber", a:"515 R St, Merced, CA 95341",p:32,lat:37.2975,lng:-120.4935,i:"SP",s:["Fades","Beard sculpting"]},
- {v:1,n:"Leo M.",   t:"stylist",a:"2340 E Yosemite Ave, Merced, CA 95340",p:35,lat:37.3395,lng:-120.4430,i:"LM",s:["Cut & colour","Blow-dry"]},
- {v:1,bo:1,n:"Yesenia C.",t:"stylist",a:"1225 W Main St, Merced, CA 95340",p:48,lat:37.3012,lng:-120.4900,i:"YC",s:["Balayage","Highlights"]},
+ {n:"Leo M.",   t:"stylist",a:"2340 E Yosemite Ave, Merced, CA 95340",p:35,lat:37.3395,lng:-120.4430,i:"LM",s:["Cut & colour","Blow-dry"]},
+ {bo:1,n:"Yesenia C.",t:"stylist",a:"1225 W Main St, Merced, CA 95340",p:48,lat:37.3012,lng:-120.4900,i:"YC",s:["Balayage","Highlights"]},
  {n:"Brooke T.",t:"stylist",a:"3100 G St, Merced, CA 95340",p:42,lat:37.3330,lng:-120.4790,i:"BT",s:["Curly cuts","Keratin"]},
  /* ---- Central Valley ---- */
- {v:1,bo:1,n:"Hector V.",t:"barber", a:"1015 J St, Modesto, CA 95354",p:27,lat:37.6400,lng:-120.9970,i:"HV",s:["Fades","Beard trim"]},
+ {bo:1,n:"Hector V.",t:"barber", a:"1015 J St, Modesto, CA 95354",p:27,lat:37.6400,lng:-120.9970,i:"HV",s:["Fades","Beard trim"]},
  {n:"Marisol A.",t:"stylist",a:"1300 J St, Modesto, CA 95354",p:46,lat:37.6385,lng:-120.9940,i:"MA",s:["Colour correction","Extensions"]},
- {v:1,n:"Nadia S.", t:"stylist",a:"201 E Main St, Turlock, CA 95380",p:38,lat:37.4940,lng:-120.8460,i:"NS",s:["Cut & colour","Updos"]},
- {v:1,n:"Tony B.",  t:"barber", a:"242 E Main St, Stockton, CA 95202",p:26,lat:37.9560,lng:-121.2880,i:"TB",s:["Fades","Line-ups"]},
- {v:1,bo:1,n:"Ray C.",   t:"barber", a:"1444 Fulton St, Fresno, CA 93721",p:29,lat:36.7390,lng:-119.7890,i:"RC",s:["Scissor cuts","Beard trim"]},
+ {n:"Nadia S.", t:"stylist",a:"201 E Main St, Turlock, CA 95380",p:38,lat:37.4940,lng:-120.8460,i:"NS",s:["Cut & colour","Updos"]},
+ {n:"Tony B.",  t:"barber", a:"242 E Main St, Stockton, CA 95202",p:26,lat:37.9560,lng:-121.2880,i:"TB",s:["Fades","Line-ups"]},
+ {bo:1,n:"Ray C.",   t:"barber", a:"1444 Fulton St, Fresno, CA 93721",p:29,lat:36.7390,lng:-119.7890,i:"RC",s:["Scissor cuts","Beard trim"]},
  {n:"Priya N.", t:"stylist",a:"7089 N Marks Ave, Fresno, CA 93711",p:52,lat:36.8370,lng:-119.8390,i:"PN",s:["Balayage","Smoothing"]},
  {n:"Will A.",  t:"barber", a:"1701 19th St, Bakersfield, CA 93301",p:24,lat:35.3760,lng:-119.0200,i:"WA",s:["Fades","Kids' cuts"]},
  /* ---- Sacramento ---- */
  {bo:1,n:"Omar D.",  t:"barber", a:"1050 20th St, Sacramento, CA 95811",p:34,lat:38.5760,lng:-121.4840,i:"OD",s:["Fades","Hot towel shave"]},
- {v:1,n:"Grace L.", t:"stylist",a:"5635 Freeport Blvd, Sacramento, CA 95822",p:50,lat:38.5230,lng:-121.4890,i:"GL",s:["Cut & colour","Highlights"]},
+ {n:"Grace L.", t:"stylist",a:"5635 Freeport Blvd, Sacramento, CA 95822",p:50,lat:38.5230,lng:-121.4890,i:"GL",s:["Cut & colour","Highlights"]},
  /* ---- Bay Area ---- */
- {v:1,bo:1,n:"Julian O.",t:"barber", a:"2241 Mission St, San Francisco, CA 94110",p:45,lat:37.7610,lng:-122.4190,i:"JO",s:["Fades","Beard sculpting"]},
- {v:1,n:"Vince A.", t:"barber", a:"580 Green St, San Francisco, CA 94133",p:38,lat:37.7990,lng:-122.4080,i:"VA",s:["Scissor cuts","Hot towel shave"]},
+ {bo:1,n:"Julian O.",t:"barber", a:"2241 Mission St, San Francisco, CA 94110",p:45,lat:37.7610,lng:-122.4190,i:"JO",s:["Fades","Beard sculpting"]},
+ {n:"Vince A.", t:"barber", a:"580 Green St, San Francisco, CA 94133",p:38,lat:37.7990,lng:-122.4080,i:"VA",s:["Scissor cuts","Hot towel shave"]},
  {n:"Remy F.",  t:"stylist",a:"1400 Haight St, San Francisco, CA 94117",p:65,lat:37.7700,lng:-122.4470,i:"RF",s:["Colour correction","Curly cuts"]},
  {n:"Desmond H.",t:"barber",a:"4096 Piedmont Ave, Oakland, CA 94611",p:36,lat:37.8280,lng:-122.2500,i:"DH",s:["Fades","Line-ups"]},
  {n:"Kev N.",   t:"barber", a:"150 S 1st St, San Jose, CA 95113",p:33,lat:37.3340,lng:-121.8890,i:"KN",s:["Fades","Beard trim"]},
- {v:1,n:"Ana R.",   t:"stylist",a:"1072 Lincoln Ave, San Jose, CA 95125",p:54,lat:37.3120,lng:-121.9010,i:"AR",s:["Balayage","Updos"]},
+ {n:"Ana R.",   t:"stylist",a:"1072 Lincoln Ave, San Jose, CA 95125",p:54,lat:37.3120,lng:-121.9010,i:"AR",s:["Balayage","Updos"]},
  /* ---- Central Coast ---- */
  {n:"Tomas E.", t:"barber", a:"1114 State St, Santa Barbara, CA 93101",p:48,lat:34.4250,lng:-119.7070,i:"TE",s:["Scissor cuts","Beard sculpting"]},
- {v:1,n:"Dani Q.",  t:"stylist",a:"1134 Chorro St, San Luis Obispo, CA 93401",p:44,lat:35.2810,lng:-120.6630,i:"DQ",s:["Cut & colour","Blow-dry"]},
+ {n:"Dani Q.",  t:"stylist",a:"1134 Chorro St, San Luis Obispo, CA 93401",p:44,lat:35.2810,lng:-120.6630,i:"DQ",s:["Cut & colour","Blow-dry"]},
  /* ---- Los Angeles ---- */
- {v:1,n:"Rico G.",  t:"barber", a:"4311 Melrose Ave, Los Angeles, CA 90029",p:35,lat:34.0836,lng:-118.2940,i:"RG",s:["Fades","Line-ups"]},
+ {n:"Rico G.",  t:"barber", a:"4311 Melrose Ave, Los Angeles, CA 90029",p:35,lat:34.0836,lng:-118.2940,i:"RG",s:["Fades","Line-ups"]},
  {n:"Malik J.", t:"barber", a:"1512 W 7th St, Los Angeles, CA 90017",p:30,lat:34.0520,lng:-118.2690,i:"MJ",s:["Fades","Kids' cuts"]},
- {v:1,n:"Troy D.",  t:"barber", a:"2201 E 4th St, Long Beach, CA 90814",p:28,lat:33.7700,lng:-118.1570,i:"TD",s:["Scissor cuts","Beard trim"]},
+ {n:"Troy D.",  t:"barber", a:"2201 E 4th St, Long Beach, CA 90814",p:28,lat:33.7700,lng:-118.1570,i:"TD",s:["Scissor cuts","Beard trim"]},
  {bo:1,n:"Sloane W.",t:"stylist",a:"11916 Wilshire Blvd, Los Angeles, CA 90025",p:70,lat:34.0440,lng:-118.4660,i:"SW",s:["Colour correction","Extensions"]},
  {n:"Bea C.",   t:"stylist",a:"1733 Ocean Park Blvd, Santa Monica, CA 90405",p:58,lat:34.0120,lng:-118.4760,i:"BC",s:["Balayage","Curly cuts"]},
  /* ---- Inland & desert ---- */
  {n:"Felix M.", t:"barber", a:"333 N Palm Canyon Dr, Palm Springs, CA 92262",p:46,lat:33.8270,lng:-116.5460,i:"FM",s:["Fades","Hot towel shave"]},
  /* ---- San Diego ---- */
- {v:1,bo:1,n:"Ezra P.",  t:"barber", a:"3064 University Ave, San Diego, CA 92104",p:31,lat:32.7490,lng:-117.1300,i:"EP",s:["Fades","Beard trim"]},
+ {bo:1,n:"Ezra P.",  t:"barber", a:"3064 University Ave, San Diego, CA 92104",p:31,lat:32.7490,lng:-117.1300,i:"EP",s:["Fades","Beard trim"]},
  {n:"Carmen I.",t:"stylist",a:"1050 Garnet Ave, San Diego, CA 92109",p:49,lat:32.7980,lng:-117.2500,i:"CI",s:["Cut & colour","Highlights"]},
  /* ---- North state ---- */
- {v:1,n:"Hank R.",  t:"barber", a:"1735 Market St, Redding, CA 96001",p:23,lat:40.5850,lng:-122.3900,i:"HR",s:["Fades","Kids' cuts"]}
+ {n:"Hank R.",  t:"barber", a:"1735 Market St, Redding, CA 96001",p:23,lat:40.5850,lng:-122.3900,i:"HR",s:["Fades","Kids' cuts"]}
 ];
 const TYPE={barber:"Barber",stylist:"Hair stylist"};
 
@@ -1225,20 +1219,20 @@ function renderResults(){
       : `${shown.length} within 100 miles`;
     L.innerHTML='<div class="grid">'+shown.map((b,i)=>`
       <article class="card ${i===selected?'sel':''}${b.bo?' boosted':''}" id="card${i}">
-        ${b.v?'<span class="vbadge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>':''}
+        ${b.bo?'<span class="bbadge">Boosted</span>':''}
         <div class="thumb"><span>${esc(b.i)}</span></div>
         <div class="cbody">
           <h3>${esc(b.n)}</h3>
           <p class="addr">${esc(b.a)}</p>
           <div class="tags"><span class="tag ty">${esc(TYPE[b.t])}</span>${b.s.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>
-          <div class="meta"><span class="price">From $${b.p}</span><span class="dist">${b.d.toFixed(1)} mi away</span>${b.bo?'<span class="adtag">Boosted</span>':''}</div>
+          <div class="meta"><span class="price">From $${b.p}</span><span class="dist">${b.d.toFixed(1)} mi away</span></div>
           <div class="cbtns">
             <button class="btn sm" onclick="openBook(${i})">Book</button>
             <button class="btn sm ghost" onclick="openMsgFor(${i})">Message</button>
           </div>
         </div>
       </article>`).join("")+'</div>'
-      +`<p class="note" style="margin-top:18px">A <strong>Verified</strong> check means we confirmed their ID and licence \u2014 it cannot be bought. Boosted profiles are paid placement and appear first. Everyone else is listed by distance. Preview listings &mdash; real barbers appear here at launch.</p>`;
+      +`<p class="note" style="margin-top:18px">Boosted profiles are paid placement and appear first. Everyone else is listed by distance. Preview listings &mdash; real barbers appear here at launch.</p>`;
   }else{
     t.textContent=`No ${need==="style"?"hair stylists":"barbers"} near ${hereName}`;
     c.textContent=`0 within 100 miles of ${hereName}.`;
@@ -1274,20 +1268,20 @@ function nearestTo(){
   lg.textContent="Nearest barbers";
   L.innerHTML='<div class="grid">'+list.map((b,i)=>`
       <article class="card${b.bo?' boosted':''}" id="card${i}">
-        ${b.v?'<span class="vbadge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Verified</span>':''}
+        ${b.bo?'<span class="bbadge">Boosted</span>':''}
         <div class="thumb"><span>${esc(b.i)}</span></div>
         <div class="cbody">
           <h3>${esc(b.n)}</h3>
           <p class="addr">${esc(b.a)}</p>
           <div class="tags"><span class="tag ty">${esc(TYPE[b.t])}</span>${b.s.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>
-          <div class="meta"><span class="price">From $${b.p}</span><span class="dist">${b.d.toFixed(0)} mi away</span>${b.bo?'<span class="adtag">Boosted</span>':''}</div>
+          <div class="meta"><span class="price">From $${b.p}</span><span class="dist">${b.d.toFixed(0)} mi away</span></div>
           <div class="cbtns">
             <button class="btn sm" onclick="openBook(${i})">Book</button>
             <button class="btn sm ghost" onclick="openMsgFor(${i})">Message</button>
           </div>
         </div>
       </article>`).join("")+'</div>'
-      +`<p class="note" style="margin-top:18px">A <strong>Verified</strong> check means we confirmed their ID and licence \u2014 it cannot be bought. Boosted profiles are paid placement and appear first. Everyone else is listed by distance. Preview listings &mdash; real barbers appear here at launch.</p>`;
+      +`<p class="note" style="margin-top:18px">Boosted profiles are paid placement and appear first. Everyone else is listed by distance. Preview listings &mdash; real barbers appear here at launch.</p>`;
   drawMap();
 }
 function pick(i){
@@ -1457,7 +1451,7 @@ function openBook(i){
   bkMonth=new Date(today.getFullYear(),today.getMonth(),1);
   document.getElementById("bk-av").textContent=b.i;
   document.getElementById("bk-name").textContent=b.n;
-  document.getElementById("bk-meta").textContent=`${TYPE[b.t]}${b.v?" · Verified":""} · ${b.a} · from $${b.p}`;
+  document.getElementById("bk-meta").textContent=`${TYPE[b.t]} · ${b.a} · from $${b.p}`;
   document.getElementById("bk-banner").textContent =
     `${b.n} hasn't opened a calendar yet, so there are no openings to book. Real availability shows here once they're on the app. You can still send a message.`;
   document.getElementById("bk-window").textContent =
@@ -1527,7 +1521,7 @@ function openMsgFor(i){
   msIndex=i;
   document.getElementById("ms-av").textContent=b.i;
   document.getElementById("ms-name").textContent="Message "+b.n;
-  document.getElementById("ms-meta").textContent=`${TYPE[b.t]}${b.v?" · Verified":""} · ${b.a}`;
+  document.getElementById("ms-meta").textContent=`${TYPE[b.t]} · ${b.a}`;
   const t=document.getElementById("ms-text"); t.value=""; t.style.borderColor=""; t.style.boxShadow="";
   const n=document.getElementById("ms-note");
   n.textContent="Preview build — nothing is delivered and no account is created."; n.style.color="";
