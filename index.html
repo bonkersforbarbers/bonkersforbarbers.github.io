@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonkers for Barbers</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#05070f; --bg2:#0a1128; --navy:#0b1f4b; --card:#101b3a;
+  --line:#1e3a8a; --blue:#1d4ed8; --blue2:#2563eb; --blue3:#3b82f6;
+  --txt:#eaf0ff; --mut:#93a4cc; --mut2:#64769e;
+}
+html,body{height:100%}
+body{
+  background:var(--bg); color:var(--txt);
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.5;
+}
+/* ---------- chrome ---------- */
+header{
+  position:sticky; top:0; z-index:50; background:var(--navy);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.bar{max-width:1120px;margin:0 auto;padding:0 20px;height:62px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:17px;cursor:pointer;background:none;border:0;color:var(--txt);font-family:inherit}
+.brand svg{flex:none}
+nav{margin-left:auto;display:flex;gap:4px}
+nav button{
+  background:none;border:0;color:#c3d1f0;font:inherit;font-size:14px;font-weight:600;
+  padding:9px 14px;border-radius:8px;cursor:pointer;transition:background .15s,color .15s;
+}
+nav button:hover{background:rgba(255,255,255,.1);color:#fff}
+nav button.on{background:rgba(255,255,255,.16);color:#fff}
+footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.08);padding:26px 20px;text-align:center;color:var(--mut);font-size:13px;margin-top:64px}
+/* ---------- layout ---------- */
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+.screen{display:none}
+.screen.on{display:block}
+.stage{min-height:calc(100vh - 62px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px}
+h1{font-size:clamp(34px,6vw,62px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+h2{font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.step{font-size:13px;font-weight:600;color:var(--mut2);letter-spacing:.09em;text-transform:uppercase;margin-bottom:16px}
+.sub{color:var(--mut);font-size:17px;margin-top:14px;max-width:520px}
+/* ---------- buttons ---------- */
+.stack{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:34px;width:100%}
+.btn{
+  width:320px;max-width:100%;min-height:54px;padding:15px 22px;
+  background:var(--blue); color:#fff; border:0; border-radius:12px;
+  font:inherit; font-size:16px; font-weight:600; cursor:pointer;
+  box-shadow:0 4px 0 #15399f, 0 8px 20px rgba(29,78,216,.34);
+  transition:transform .12s ease, background .12s ease, box-shadow .12s ease;
+}
+.btn:hover{background:var(--blue2);transform:translateY(-3px);box-shadow:0 7px 0 #15399f,0 16px 32px rgba(29,78,216,.46)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #15399f,0 4px 12px rgba(29,78,216,.34)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt);box-shadow:none}
+.btn.ghost:hover{background:rgba(59,130,246,.14);border-color:var(--blue3);transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.btn.sm{width:auto;min-height:42px;padding:10px 18px;font-size:14px;border-radius:10px;box-shadow:0 3px 0 #15399f,0 6px 14px rgba(29,78,216,.3)}
+.btn.sm:hover{box-shadow:0 5px 0 #15399f,0 12px 22px rgba(29,78,216,.4)}
+.btn.sm:active{box-shadow:0 1px 0 #15399f}
+.back{
+  margin-top:26px;background:none;border:0;color:var(--mut);font:inherit;font-size:14px;
+  cursor:pointer;padding:9px 16px;border-radius:9px;transition:color .15s,background .15s;
+}
+.back:hover{color:var(--txt);background:rgba(255,255,255,.07)}
+/* ---------- search ---------- */
+.search{display:flex;gap:10px;margin-top:30px;width:100%;max-width:520px;position:relative}
+.sfield{position:relative;flex:1;min-width:0}
+.sfield input{width:100%}
+.ac{
+  position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:40;
+  background:#0b1430;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  box-shadow:0 22px 48px rgba(0,0,0,.6);display:none;text-align:left;
+}
+.ac.on{display:block}
+.ac li{
+  list-style:none;padding:11px 16px;font-size:15px;color:var(--txt);cursor:pointer;
+  display:flex;align-items:center;gap:10px;transition:background .1s;
+}
+.ac li+li{border-top:1px solid rgba(255,255,255,.06)}
+.ac li:hover,.ac li.hi{background:rgba(59,130,246,.22)}
+.ac li svg{flex:none;opacity:.6}
+.ac .st{margin-left:auto;font-size:12.5px;color:var(--mut2);font-weight:600}
+.ac .none{color:var(--mut);cursor:default;font-size:14px}
+.ac .none:hover{background:none}
+.search .sfield input,.search input{
+  flex:1;min-width:0;background:var(--card);border:1px solid var(--line);color:var(--txt);
+  font:inherit;font-size:16px;padding:15px 18px;border-radius:12px;outline:none;transition:border-color .15s,box-shadow .15s;
+}
+.search input::placeholder{color:var(--mut2)}
+.search input:focus{border-color:var(--blue3);box-shadow:0 0 0 4px rgba(59,130,246,.18)}
+.hint{color:var(--mut2);font-size:13px;margin-top:14px}
+.err{color:#fca5a5;font-size:14px;margin-top:14px;min-height:20px}
+/* ---------- map ---------- */
+.mapbox{
+  position:relative;width:100%;border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  background:#070c1c;
+}
+.mapbox svg{display:block;width:100%;height:auto}
+.mapctl{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.mapctl button{
+  width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:rgba(16,27,58,.92);
+  color:var(--txt);font:inherit;font-size:19px;font-weight:600;cursor:pointer;line-height:1;
+  transition:background .14s,transform .14s;
+}
+.mapctl button:hover{background:var(--blue);transform:translateY(-2px)}
+.maplegend{position:absolute;left:12px;top:12px;background:rgba(7,12,28,.86);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--mut);backdrop-filter:blur(6px)}
+.pin{cursor:pointer}
+.pin circle.halo{opacity:0;transition:opacity .15s}
+.pin:hover circle.halo,.pin.sel circle.halo{opacity:1}
+/* ---------- cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(282px,1fr));gap:18px;margin-top:26px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+  text-align:left;transition:transform .16s,border-color .16s,box-shadow .16s;
+}
+.card:hover{transform:translateY(-4px);border-color:var(--blue3);box-shadow:0 18px 38px rgba(0,0,0,.52)}
+.card.sel{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.26)}
+.thumb{height:122px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#13224a,#0b1534)}
+.thumb span{font-size:30px;font-weight:800;color:rgba(255,255,255,.3);letter-spacing:.04em}
+.cbody{padding:16px 18px 18px}
+.addr{color:var(--mut);font-size:13.5px;margin-top:5px}
+.meta{display:flex;align-items:baseline;gap:10px;margin-top:12px}
+.price{font-size:19px;font-weight:800}
+.dist{color:var(--mut2);font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.tag{font-size:11.5px;font-weight:600;color:#bfd3ff;background:rgba(59,130,246,.16);border:1px solid rgba(59,130,246,.3);padding:3px 9px;border-radius:999px}
+.cbtns{display:flex;gap:8px;margin-top:15px}
+.cbtns .btn{flex:1;width:auto}
+/* ---------- panels ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:left}
+.empty{text-align:center;padding:40px 24px}
+.empty h3{font-size:22px}
+.empty p{color:var(--mut);margin-top:10px}
+.sec{padding-top:44px}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.count{color:var(--mut);font-size:14.5px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:7px}
+input[type=text],input[type=email],select{
+  width:100%;background:#0b1430;border:1px solid var(--line);color:var(--txt);font:inherit;font-size:15px;
+  padding:12px 14px;border-radius:10px;outline:none;transition:border-color .15s,box-shadow .15s;
+}
+input:focus,select:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.17)}
+.fields{display:grid;gap:15px;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.note{color:var(--mut2);font-size:12.5px;margin-top:12px}
+.rowline{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.rowline:last-child{border-bottom:0}
+.muted{color:var(--mut)}
+.pill{font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;background:rgba(59,130,246,.16);border:1px solid rgba(59,130,246,.32);color:#bfd3ff}
+.boost{background:linear-gradient(135deg,#13224a,#0d1a3d);border:1px solid var(--line);border-radius:16px;padding:24px;text-align:left}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.bens{display:flex;gap:30px;flex-wrap:wrap;justify-content:center;margin-top:44px;color:var(--mut);font-size:14px}
+.ben{display:flex;align-items:center;gap:8px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--blue3)}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .bar{gap:10px;padding:0 14px;height:56px}
+  .brand{font-size:0;gap:0}
+  .brand svg{width:26px;height:26px}
+  nav{gap:0}
+  nav button{font-size:13px;padding:7px 8px}
+  .sechead{flex-direction:column;align-items:flex-start}
+  .stage{padding:32px 16px;min-height:calc(100vh - 56px)}
+  .grid{grid-template-columns:1fr}
+  .search{flex-direction:column}
+  .search .btn.sm{width:100%}
+  .ac{position:static;margin-top:8px;box-shadow:none}
+}
+@media(max-width:380px){nav button{font-size:12px;padding:7px 6px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <button class="brand" onclick="go('home')">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="#3b82f6" stroke-width="1.8"/>
+        <path d="M7.5 16.5L16.5 7.5M8 8l8.5 8.5" stroke="#eaf0ff" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="8" cy="8" r="1.9" fill="#1d4ed8" stroke="#eaf0ff" stroke-width="1.2"/>
+        <circle cx="8" cy="16.4" r="1.9" fill="#1d4ed8" stroke="#eaf0ff" stroke-width="1.2"/>
+      </svg>
+      Bonkers for Barbers
+    </button>
+    <nav>
+      <button id="nav-home" onclick="go('home')">Home</button>
+      <button id="nav-clients" onclick="go('clients')">For Clients</button>
+      <button id="nav-pros" onclick="go('pros')">For Pros</button>
+      <button id="nav-partners" onclick="go('partners')">Partners</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ QUIZ ============ -->
+<section id="s-home" class="screen on">
+  <div class="stage">
+    <div id="quiz"></div>
+  </div>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section id="s-results" class="screen">
+  <div class="wrap" style="padding-top:36px">
+    <div class="sechead">
+      <div>
+        <h2 id="r-title">Barbers near you</h2>
+        <p class="count" id="r-count"></p>
+      </div>
+      <button class="btn sm ghost" onclick="go('loc')">Change location</button>
+    </div>
+
+    <div class="mapbox" style="margin-top:22px">
+      <svg id="map" viewBox="0 0 1000 460" preserveAspectRatio="xMidYMid slice"></svg>
+      <div class="maplegend" id="legend">&nbsp;</div>
+      <div class="mapctl">
+        <button onclick="zoomBy(1.45)" title="Zoom in">+</button>
+        <button onclick="zoomBy(1/1.45)" title="Zoom out">&minus;</button>
+      </div>
+    </div>
+
+    <div id="r-list"></div>
+    <div style="height:40px"></div>
+  </div>
+</section>
+
+<!-- ============ PRO SIGN UP ============ -->
+<section id="s-signup" class="screen">
+  <div class="wrap" style="padding-top:44px;max-width:620px">
+    <p class="step" id="su-step">Step 3 of 3</p>
+    <h2 id="su-title">Create your profile</h2>
+    <p class="sub" id="su-sub" style="margin-bottom:26px"></p>
+    <div class="panel">
+      <div class="fields" id="su-fields"></div>
+      <button class="btn" style="width:100%;margin-top:22px" onclick="submitPro()">Create my profile</button>
+      <p class="note" id="su-note">Nothing is charged and no account is created in this version.</p>
+    </div>
+    <div style="text-align:center"><button class="back" onclick="go('role')">&larr; Back</button></div>
+    <div style="height:40px"></div>
+  </div>
+</section>
+
+<!-- ============ DASHBOARD ============ -->
+<section id="s-dash" class="screen">
+  <div class="wrap" style="padding-top:44px">
+    <div class="sechead">
+      <div>
+        <h2>Your dashboard</h2>
+        <p class="count" id="d-who"></p>
+      </div>
+      <span class="pill" id="d-plan">Free profile</span>
+    </div>
+    <div class="cols" style="margin-top:24px">
+      <div class="panel">
+        <h3>Upcoming appointments</h3>
+        <p class="muted" style="margin-top:10px" id="d-appts">No upcoming appointments.</p>
+      </div>
+      <div class="panel">
+        <h3>Message centre</h3>
+        <p class="muted" style="margin-top:10px" id="d-msgs">No new messages.</p>
+      </div>
+    </div>
+    <div class="boost" style="margin-top:20px" id="d-boost"></div>
+    <div class="panel" style="margin-top:20px">
+      <h3>Your profile</h3>
+      <div id="d-profile" style="margin-top:8px"></div>
+    </div>
+    <div style="height:40px"></div>
+  </div>
+</section>
+
+<!-- ============ PARTNERS ============ -->
+<section id="s-partners" class="screen">
+  <div class="wrap" style="padding-top:44px">
+    <h2>Partner with us</h2>
+    <p class="sub" style="margin-top:12px">Two ways to work with Bonkers for Barbers.</p>
+    <div class="cols" style="margin-top:26px">
+      <div class="panel">
+        <h3>Barber &amp; cosmetology schools</h3>
+        <p class="muted" style="margin-top:10px">Get every graduating class onto the app before they start looking for a chair. Graduates get a free profile, and they keep it when they move shops.</p>
+        <ul style="margin:14px 0 0 18px;color:var(--mut);font-size:14.5px;line-height:1.9">
+          <li>Bulk onboarding from one class roster</li>
+          <li>A short classroom walkthrough on profiles and pricing</li>
+          <li>A shareable graduate list page for your school</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>Advertisers</h3>
+        <p class="muted" style="margin-top:10px">Once the barber and client side is busy enough to be worth your money, we'll sell placement to brands that barbers actually use — clippers, chairs, product lines.</p>
+        <p class="note">We are not selling ad space yet.</p>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:20px;text-align:center">
+      <h3>Schools and brands</h3>
+      <p class="muted" style="margin-top:10px">Email us to partner with Bonkers for Barbers.</p>
+      <div class="stack" style="margin-top:18px">
+        <a class="btn" style="text-decoration:none;display:flex;align-items:center;justify-content:center" href="mailto:hello@bonkersforbarbers.com">Contact us</a>
+      </div>
+    </div>
+    <div style="height:40px"></div>
+  </div>
+</section>
+
+<footer>© 2026 Bonkers for Barbers</footer>
+<script>
+/* ============ DATA ============ */
+const BARBERS=[
+ {n:"Marcus T.",a:"450 W Main St, Merced, CA 95340",p:25,lat:37.3004,lng:-120.4836,i:"MT",s:["cut"]},
+ {n:"Andre K.", a:"638 W 18th St, Merced, CA 95340",p:30,lat:37.3045,lng:-120.4855,i:"AK",s:["cut","style"]},
+ {n:"Diego R.", a:"1125 G St, Merced, CA 95340",   p:28,lat:37.3015,lng:-120.4795,i:"DR",s:["cut"]},
+ {n:"Jamal W.", a:"820 W Olive Ave, Merced, CA 95348",p:25,lat:37.3240,lng:-120.4890,i:"JW",s:["cut"]},
+ {n:"Leo M.",   a:"2340 E Yosemite Ave, Merced, CA 95340",p:35,lat:37.3395,lng:-120.4430,i:"LM",s:["style"]},
+ {n:"Sam P.",   a:"515 R St, Merced, CA 95341",    p:32,lat:37.2975,lng:-120.4935,i:"SP",s:["cut","style"]}
+];
+const SERVICE={cut:"Haircuts & fades",style:"Styling & color"};
+
+/* city -> [lat,lng]. Used to place whatever the visitor types. */
+const CITIES={
+"merced":[37.3022,-120.4830],"atwater":[37.3477,-120.6091],"livingston":[37.3872,-120.7235],
+"winton":[37.3899,-120.6163],"planada":[37.2886,-120.3191],"le grand":[37.2277,-120.2463],
+"delhi":[37.4319,-120.7782],"hilmar":[37.3999,-120.8577],"dos palos":[36.9860,-120.6265],
+"los banos":[37.0583,-120.8499],"gustine":[37.2577,-120.9985],"turlock":[37.4947,-120.8466],
+"ceres":[37.5949,-120.9577],"modesto":[37.6391,-120.9969],"riverbank":[37.7361,-120.9355],
+"oakdale":[37.7665,-120.8471],"ripon":[37.7416,-121.1241],"manteca":[37.7974,-121.2161],
+"tracy":[37.7397,-121.4252],"lathrop":[37.8227,-121.2766],"stockton":[37.9577,-121.2908],
+"lodi":[38.1341,-121.2722],"galt":[38.2546,-121.2999],"elk grove":[38.4088,-121.3716],
+"sacramento":[38.5816,-121.4944],"davis":[38.5449,-121.7405],"woodland":[38.6785,-121.7733],
+"roseville":[38.7521,-121.2880],"folsom":[38.6780,-121.1761],"chico":[39.7285,-121.8375],
+"redding":[40.5865,-122.3917],"yuba city":[39.1404,-121.6169],"vacaville":[38.3566,-121.9877],
+"fairfield":[38.2494,-122.0400],"napa":[38.2975,-122.2869],"santa rosa":[38.4404,-122.7141],
+"vallejo":[38.1041,-122.2566],"concord":[37.9780,-122.0311],"walnut creek":[37.9101,-122.0652],
+"berkeley":[37.8715,-122.2730],"oakland":[37.8044,-122.2712],"san francisco":[37.7749,-122.4194],
+"daly city":[37.6879,-122.4702],"san mateo":[37.5630,-122.3255],"palo alto":[37.4419,-122.1430],
+"mountain view":[37.3861,-122.0839],"sunnyvale":[37.3688,-122.0363],"santa clara":[37.3541,-121.9552],
+"san jose":[37.3382,-121.8863],"fremont":[37.5485,-121.9886],"hayward":[37.6688,-122.0808],
+"livermore":[37.6819,-121.7680],"pleasanton":[37.6624,-121.8747],"dublin":[37.7022,-121.9358],
+"santa cruz":[36.9741,-122.0308],"watsonville":[36.9102,-121.7569],"salinas":[36.6777,-121.6555],
+"monterey":[36.6002,-121.8947],"hollister":[36.8525,-121.4016],"gilroy":[37.0058,-121.5683],
+"morgan hill":[37.1305,-121.6544],"madera":[36.9613,-120.0607],"chowchilla":[37.1230,-120.2602],
+"fresno":[36.7378,-119.7871],"clovis":[36.8252,-119.7029],"selma":[36.5708,-119.6121],
+"sanger":[36.7080,-119.5560],"reedley":[36.5963,-119.4504],"hanford":[36.3275,-119.6457],
+"visalia":[36.3302,-119.2921],"tulare":[36.2077,-119.3473],"porterville":[36.0652,-119.0168],
+"delano":[35.7688,-119.2471],"bakersfield":[35.3733,-119.0187],"ridgecrest":[35.6225,-117.6709],
+"lancaster":[34.6868,-118.1542],"palmdale":[34.5794,-118.1165],"santa clarita":[34.3917,-118.5426],
+"san luis obispo":[35.2828,-120.6596],"paso robles":[35.6266,-120.6910],"santa maria":[34.9530,-120.4357],
+"santa barbara":[34.4208,-119.6982],"ventura":[34.2746,-119.2290],"oxnard":[34.1975,-119.1771],
+"thousand oaks":[34.1706,-118.8376],"burbank":[34.1808,-118.3090],"glendale":[34.1425,-118.2551],
+"pasadena":[34.1478,-118.1445],"los angeles":[34.0522,-118.2437],"long beach":[33.7701,-118.1937],
+"torrance":[33.8358,-118.3406],"inglewood":[33.9617,-118.3531],"santa monica":[34.0195,-118.4912],
+"anaheim":[33.8366,-117.9143],"irvine":[33.6846,-117.8265],"santa ana":[33.7455,-117.8677],
+"huntington beach":[33.6603,-117.9992],"riverside":[33.9806,-117.3755],"san bernardino":[34.1083,-117.2898],
+"ontario":[34.0633,-117.6509],"corona":[33.8753,-117.5664],"temecula":[33.4936,-117.1484],
+"escondido":[33.1192,-117.0864],"oceanside":[33.1959,-117.3795],"chula vista":[32.6401,-117.0842],
+"san diego":[32.7157,-117.1611],"el centro":[32.7920,-115.5631],"palm springs":[33.8303,-116.5453],
+"indio":[33.7206,-116.2156],"victorville":[34.5362,-117.2928],"barstow":[34.8958,-117.0173],
+"eureka":[40.8021,-124.1637],"ukiah":[39.1502,-123.2078],"truckee":[39.3280,-120.1833],
+"south lake tahoe":[38.9399,-119.9772],"placerville":[38.7296,-120.7985],"auburn":[38.8966,-121.0769],
+"grass valley":[39.2191,-121.0611],"sonora":[37.9829,-120.3822],"mariposa":[37.4849,-119.9663],
+"las vegas":[36.1699,-115.1398],"reno":[39.5296,-119.8138],"phoenix":[33.4484,-112.0740],
+"portland":[45.5152,-122.6784],"seattle":[47.6062,-122.3321],"denver":[39.7392,-104.9903],
+"chicago":[41.8781,-87.6298],"houston":[29.7604,-95.3698],"dallas":[32.7767,-96.7970],
+"austin":[30.2672,-97.7431],"miami":[25.7617,-80.1918],"atlanta":[33.7490,-84.3880],
+"new york":[40.7128,-74.0060],"brooklyn":[40.6782,-73.9442],"boston":[42.3601,-71.0589],
+"philadelphia":[39.9526,-75.1652],"detroit":[42.3314,-83.0458],"minneapolis":[44.9778,-93.2650],
+"salt lake city":[40.7608,-111.8910],"albuquerque":[35.0844,-106.6504],"tucson":[32.2226,-110.9747],
+"honolulu":[21.3069,-157.8583],"anchorage":[61.2181,-149.9003]
+};
+
+const NONCA={"las vegas":"NV","reno":"NV","phoenix":"AZ","tucson":"AZ","portland":"OR",
+"seattle":"WA","denver":"CO","chicago":"IL","houston":"TX","dallas":"TX","austin":"TX",
+"miami":"FL","atlanta":"GA","new york":"NY","brooklyn":"NY","boston":"MA",
+"philadelphia":"PA","detroit":"MI","minneapolis":"MN","salt lake city":"UT",
+"albuquerque":"NM","honolulu":"HI","anchorage":"AK"};
+function stateOf(k){return NONCA[k]||"CA";}
+
+/* California ZIP3 -> representative place already in CITIES. */
+const CAZ3={"900":"los angeles","901":"los angeles","902":"inglewood","903":"inglewood",
+"904":"santa monica","905":"torrance","906":"long beach","907":"long beach","908":"long beach",
+"910":"pasadena","911":"pasadena","912":"glendale","913":"burbank","914":"burbank",
+"915":"burbank","916":"burbank","917":"los angeles","918":"los angeles",
+"919":"san diego","920":"san diego","921":"san diego","922":"indio",
+"923":"san bernardino","924":"san bernardino","925":"riverside",
+"926":"santa ana","927":"santa ana","928":"anaheim","930":"oxnard","931":"santa barbara",
+"932":"bakersfield","933":"bakersfield","934":"ventura","935":"lancaster",
+"936":"fresno","937":"fresno","938":"fresno","939":"salinas","940":"san mateo",
+"941":"san francisco","942":"sacramento","943":"palo alto","944":"san mateo",
+"945":"oakland","946":"oakland","947":"berkeley","948":"berkeley","949":"san francisco",
+"950":"san jose","951":"san jose","952":"stockton","953":"merced","954":"santa rosa",
+"955":"eureka","956":"sacramento","957":"sacramento","958":"sacramento",
+"959":"yuba city","960":"redding","961":"redding"};
+
+/* Everywhere else: 2-digit ZIP prefix -> an approximate point in that area. */
+const USZ2={"00":[18.22,-66.59],"01":[42.36,-71.06],"02":[42.36,-71.06],"03":[43.19,-71.57],
+"04":[44.31,-69.78],"05":[44.26,-72.58],"06":[41.60,-72.70],"07":[40.73,-74.17],
+"08":[40.00,-74.60],"10":[40.71,-74.01],"11":[40.70,-73.80],"12":[42.65,-73.76],
+"13":[43.05,-76.15],"14":[42.89,-78.88],"15":[40.44,-79.996],"16":[41.20,-79.40],
+"17":[40.27,-76.88],"18":[40.80,-75.60],"19":[39.95,-75.17],"20":[38.91,-77.04],
+"21":[39.29,-76.61],"22":[38.80,-77.30],"23":[37.00,-77.50],"24":[37.30,-79.90],
+"25":[38.35,-81.63],"26":[39.30,-80.20],"27":[35.90,-78.80],"28":[35.23,-80.84],
+"29":[33.90,-80.90],"30":[33.75,-84.39],"31":[32.10,-83.20],"32":[30.33,-81.66],
+"33":[26.00,-80.20],"34":[27.40,-82.40],"35":[33.52,-86.80],"36":[32.00,-86.00],
+"37":[36.16,-86.78],"38":[35.15,-90.05],"39":[32.30,-90.18],"40":[38.25,-85.76],
+"41":[38.40,-84.50],"42":[37.00,-86.40],"43":[39.96,-83.00],"44":[41.50,-81.69],
+"45":[39.50,-84.30],"46":[39.77,-86.16],"47":[38.60,-86.90],"48":[42.33,-83.05],
+"49":[42.96,-85.67],"50":[41.60,-93.61],"51":[42.50,-95.50],"52":[41.80,-91.60],
+"53":[43.04,-87.91],"54":[44.50,-88.50],"55":[44.98,-93.27],"56":[46.00,-95.00],
+"57":[44.30,-99.40],"58":[47.50,-100.50],"59":[46.90,-110.40],"60":[41.88,-87.63],
+"61":[40.60,-89.60],"62":[39.80,-89.65],"63":[38.63,-90.20],"64":[39.10,-94.58],
+"65":[37.20,-93.30],"66":[39.05,-95.68],"67":[37.69,-97.34],"68":[41.26,-95.94],
+"69":[41.50,-100.80],"70":[29.95,-90.07],"71":[32.50,-93.00],"72":[34.75,-92.29],
+"73":[35.47,-97.52],"74":[36.15,-95.99],"75":[32.78,-96.80],"76":[32.75,-97.33],
+"77":[29.76,-95.37],"78":[29.42,-98.49],"79":[32.00,-101.50],"80":[39.74,-104.99],
+"81":[38.50,-107.50],"82":[42.85,-106.31],"83":[43.62,-116.20],"84":[40.76,-111.89],
+"85":[33.45,-112.07],"86":[35.20,-111.65],"87":[35.08,-106.65],"88":[32.50,-105.50],
+"89":[36.17,-115.14],"96":[20.80,-156.33],"97":[44.00,-120.50],"98":[47.61,-122.33],
+"99":[61.22,-149.90]};
+const ZIPS={"95340":"merced","95341":"merced","95348":"merced","95301":"atwater","95388":"winton",
+"95324":"hilmar","95334":"livingston","95380":"turlock","95351":"modesto","95354":"modesto",
+"93721":"fresno","93650":"fresno","95202":"stockton","94110":"san francisco","90029":"los angeles"};
+/* Simplified California boundary, [lat,lng], clockwise from the NW corner. */
+const CA=[[42.00,-124.21],[42.00,-120.00],[39.00,-120.00],[38.999,-119.996],[35.00,-114.63],
+[34.87,-114.63],[34.46,-114.34],[34.26,-114.14],[33.93,-114.52],[33.55,-114.50],[33.03,-114.47],
+[32.72,-114.72],[32.54,-117.12],[33.20,-117.38],[33.60,-117.88],[33.77,-118.19],[33.98,-118.45],
+[34.03,-118.80],[34.09,-119.07],[34.27,-119.29],[34.45,-120.47],[34.58,-120.64],[35.17,-120.75],
+[35.64,-121.19],[36.31,-121.90],[36.97,-122.03],[37.19,-122.40],[37.50,-122.50],[37.80,-122.52],
+[38.00,-122.98],[38.32,-123.07],[38.95,-123.73],[39.55,-123.79],[40.00,-124.11],[40.44,-124.41],
+[41.00,-124.10],[41.75,-124.20],[42.00,-124.21]];
+/* A few landmark cities drawn for orientation. */
+const MARKS=[["San Francisco",37.7749,-122.4194],["Sacramento",38.5816,-121.4944],
+["Los Angeles",34.0522,-118.2437],["San Diego",32.7157,-117.1611],["Fresno",36.7378,-119.7871],
+["Bakersfield",35.3733,-119.0187],["San Jose",37.3382,-121.8863],["Redding",40.5865,-122.3917],
+["Merced",37.3022,-120.4830],["Stockton",37.9577,-121.2908],["Modesto",37.6391,-120.9969],
+["Santa Barbara",34.4208,-119.6982],["Las Vegas",36.1699,-115.1398],["Reno",39.5296,-119.8138]];
+
+const MAPW=1000, MAPH=460;
+let view={lat:37.30,lng:-120.48,z:26};   /* z = pixels per degree of latitude */
+
+function proj(lat,lng){
+  const k=Math.cos(view.lat*Math.PI/180);
+  return [MAPW/2+(lng-view.lng)*view.z*k, MAPH/2-(lat-view.lat)*view.z];
+}
+function miles(a,b,c,d){
+  const R=3958.8,t=Math.PI/180,dLat=(c-a)*t,dLng=(d-b)*t;
+  const h=Math.sin(dLat/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+
+let shown=[], here=null, hereName="", selected=-1;
+
+function drawMap(){
+  const svg=document.getElementById('map'); if(!svg) return;
+  let o='<defs><radialGradient id="glow" cx="50%" cy="50%" r="50%">'
+   +'<stop offset="0%" stop-color="#3b82f6" stop-opacity=".40"/>'
+   +'<stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/></radialGradient></defs>';
+  o+=`<rect width="${MAPW}" height="${MAPH}" fill="#070c1c"/>`;
+  /* graticule */
+  for(let la=32;la<=42;la++){const p=proj(la,view.lng);
+    o+=`<line x1="0" y1="${p[1].toFixed(1)}" x2="${MAPW}" y2="${p[1].toFixed(1)}" stroke="#13224a" stroke-width="1"/>`;}
+  for(let ln=-125;ln<=-113;ln++){const p=proj(view.lat,ln);
+    o+=`<line x1="${p[0].toFixed(1)}" y1="0" x2="${p[0].toFixed(1)}" y2="${MAPH}" stroke="#13224a" stroke-width="1"/>`;}
+  /* state */
+  o+='<path d="M'+CA.map(c=>proj(c[0],c[1]).map(v=>v.toFixed(1)).join(',')).join('L')
+   +'Z" fill="#0d1733" stroke="none"/>';
+  o+='<path d="M'+CA.map(c=>proj(c[0],c[1]).map(v=>v.toFixed(1)).join(',')).join('L')
+   +'Z" fill="none" stroke="#2f4f9e" stroke-width="1.6"/>';
+  /* landmark cities, only while zoomed out enough to need orientation */
+  if(view.z<210){
+    MARKS.forEach(m=>{const p=proj(m[1],m[2]);
+      if(p[0]<-40||p[0]>MAPW+40||p[1]<-20||p[1]>MAPH+20) return;
+      o+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="#3b5ea8"/>`
+       +`<text x="${(p[0]+7).toFixed(1)}" y="${(p[1]+4).toFixed(1)}" font-size="11.5" fill="#6d84bb" font-family="sans-serif">${esc(m[0])}</text>`;});
+  }
+  /* 100-mile ring around the visitor */
+  if(here){
+    const c=proj(here[0],here[1]);
+    const edge=proj(here[0]+100/69,here[1]);
+    const r=Math.abs(c[1]-edge[1]);
+    if(r>8&&r<=MAPH*0.95){
+      o+=`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${r.toFixed(1)}" fill="url(#glow)"/>`
+       +`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="7 6" opacity=".75"/>`;
+    }
+    o+=`<circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="7" fill="#f8fafc" stroke="#1d4ed8" stroke-width="3"/>`
+     +`<text x="${c[0].toFixed(1)}" y="${(c[1]+22).toFixed(1)}" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="middle" font-family="sans-serif" style="paint-order:stroke" stroke="#070c1c" stroke-width="3.5">You \u2014 ${esc(hereName)}</text>`;
+  }
+  /* barber pins */
+  shown.forEach((b,i)=>{const p=proj(b.lat,b.lng);
+    o+=`<g class="pin ${i===selected?'sel':''}" onclick="pick(${i})">`
+     +`<circle class="halo" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="19" fill="#3b82f6" opacity=".3"/>`
+     +`<path d="M${p[0].toFixed(1)} ${(p[1]+2).toFixed(1)} c-7-9-11-13-11-18 a11 11 0 1 1 22 0 c0 5-4 9-11 18z" fill="#1d4ed8" stroke="#eaf0ff" stroke-width="1.8"/>`
+     +`<circle cx="${p[0].toFixed(1)}" cy="${(p[1]-16).toFixed(1)}" r="4.1" fill="#eaf0ff"/>`
+     +`<title>${esc(b.n)} \u2014 ${esc(b.a)}</title></g>`;});
+  /* pin name labels, only when they will not collide */
+  if(shown.length&&view.z>160){
+    const used=[];
+    shown.forEach((b,i)=>{const p=proj(b.lat,b.lng);
+      const x=p[0],y=p[1]+17;
+      if(i!==selected&&here){const c=proj(here[0],here[1]); if(Math.abs(c[0]-x)<112&&Math.abs((c[1]+22)-y)<28) return;}
+      if(i!==selected&&used.some(u=>Math.abs(u[0]-x)<104&&Math.abs(u[1]-y)<22)) return;
+      used.push([x,y]);
+      o+=`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="12.5" font-weight="${i===selected?800:600}" fill="${i===selected?'#ffffff':'#cfe0ff'}" text-anchor="middle" font-family="sans-serif" style="paint-order:stroke" stroke="#070c1c" stroke-width="3.5">${esc(b.n)}</text>`;});
+  }
+  /* scale bar */
+  {
+    const pxPerMile=view.z/69;
+    const steps=[1,2,5,10,25,50,100,250,500];
+    let d=steps.find(s=>s*pxPerMile>=90)||500;
+    const w=d*pxPerMile;
+    if(w>24&&w<MAPW*0.6){
+      const x0=18,y0=MAPH-22;
+      o+=`<line x1="${x0}" y1="${y0}" x2="${(x0+w).toFixed(1)}" y2="${y0}" stroke="#8fa6d8" stroke-width="2"/>`
+       +`<line x1="${x0}" y1="${y0-5}" x2="${x0}" y2="${y0+5}" stroke="#8fa6d8" stroke-width="2"/>`
+       +`<line x1="${(x0+w).toFixed(1)}" y1="${y0-5}" x2="${(x0+w).toFixed(1)}" y2="${y0+5}" stroke="#8fa6d8" stroke-width="2"/>`
+       +`<text x="${(x0+w/2).toFixed(1)}" y="${y0-9}" font-size="11.5" fill="#8fa6d8" text-anchor="middle" font-family="sans-serif">${d} mi</text>`;
+    }
+  }
+  svg.innerHTML=o;
+}
+function zoomBy(f){view.z=Math.max(1.6,Math.min(900,view.z*f));drawMap();}
+/* ============ STATE ============ */
+let need=null;          /* "cut" | "style" | "all" */
+let boost=null;         /* true | false */
+let role=null;          /* barber | stylist | shop | salon */
+let proName="";
+
+const SCREENS=["home","results","signup","dash","partners"];
+function showScreen(id){
+  SCREENS.forEach(s=>document.getElementById("s-"+s).classList.toggle("on",s===id));
+  window.scrollTo(0,0);
+}
+function navOn(k){["home","clients","pros","partners"].forEach(n=>
+  document.getElementById("nav-"+n).classList.toggle("on",n===k));}
+
+/* ============ QUIZ (changes in place) ============ */
+function go(where){
+  if(where==="results"){showScreen("results");navOn("clients");return;}
+  if(where==="dash"){showScreen("dash");navOn("pros");return;}
+  if(where==="signup"){showScreen("signup");navOn("pros");return;}
+  if(where==="partners"){showScreen("partners");navOn("partners");return;}
+  showScreen("home");
+  navOn(where==="clients"||where==="need"||where==="loc"?"clients":where==="pros"||where==="boost"||where==="role"?"pros":"home");
+  render(where);
+}
+
+function render(step){
+  const q=document.getElementById("quiz");
+  if(step==="home"){
+    q.innerHTML=`
+      <h1>Bonkers for Barbers</h1>
+      <p class="sub">Find your barber. Book in minutes.</p>
+      <p class="step" style="margin-top:38px">Step 1 of 3</p>
+      <h2>What brings you here?</h2>
+      <div class="stack">
+        <button class="btn" onclick="go('need')">I need a haircut or hair care</button>
+        <button class="btn" onclick="go('boost')">I'm a pro looking for clients</button>
+      </div>
+      <div class="bens">
+        <span class="ben"><i class="dot"></i>Free for clients</span>
+        <span class="ben"><i class="dot"></i>Free for barbers and stylists</span>
+        <span class="ben"><i class="dot"></i>Book without phoning around</span>
+      </div>`;
+    return;
+  }
+  if(step==="need"){
+    q.innerHTML=`
+      <p class="step">Step 2 of 3</p>
+      <h2>What do you need today?</h2>
+      <div class="stack">
+        <button class="btn" onclick="setNeed('cut')">A haircut or fade</button>
+        <button class="btn" onclick="setNeed('style')">Hair styling or color</button>
+        <button class="btn" onclick="setNeed('all')">Not sure yet, show me everything</button>
+      </div>
+      <button class="back" onclick="go('home')">&larr; Back</button>`;
+    return;
+  }
+  if(step==="loc"){
+    q.innerHTML=`
+      <p class="step">Step 3 of 3</p>
+      <h2>Where are you located?</h2>
+      <p class="sub">Type your city or ZIP and we'll show barbers within 100 miles.</p>
+      <form class="search" onsubmit="searchCity(event)" autocomplete="off">
+        <div class="sfield">
+          <input id="cityInput" type="text" autocomplete="off" role="combobox" aria-expanded="false"
+                 aria-controls="ac" aria-autocomplete="list"
+                 placeholder="Start typing a city or ZIP" aria-label="Your city or ZIP code"
+                 oninput="acType()" onkeydown="acKey(event)" onfocus="acType()">
+          <ul class="ac" id="ac" role="listbox"></ul>
+        </div>
+        <button class="btn sm" type="submit" style="min-height:54px;padding:0 22px">Search</button>
+      </form>
+      <p class="err" id="locErr"></p>
+      <p class="hint">Any US city or ZIP works. We'll tell you honestly if nobody's near you yet.</p>
+      <button class="back" onclick="go('need')">&larr; Back</button>`;
+    setTimeout(()=>{const el=document.getElementById("cityInput"); if(el) el.focus();},40);
+    return;
+  }
+  if(step==="clients"){
+    q.innerHTML=`
+      <h1>Find your barber</h1>
+      <p class="sub">Browse barbers and stylists near you, see their prices up front, and book without phoning around.</p>
+      <div class="stack"><button class="btn" onclick="go('need')">Find a barber near me</button></div>`;
+    return;
+  }
+  if(step==="boost"){
+    q.innerHTML=`
+      <p class="step">Step 2 of 3</p>
+      <h2>Want to boost your profile?</h2>
+      <p class="sub">A profile is free forever. Boost puts you at the top of the list in your area for <strong>$20 a month</strong>, and you can cancel any time.</p>
+      <div class="stack">
+        <button class="btn" onclick="setBoost(true)">Yes, tell me about Boost</button>
+        <button class="btn ghost" onclick="setBoost(false)">No thanks, the free profile is fine</button>
+      </div>
+      <button class="back" onclick="go('home')">&larr; Back</button>`;
+    return;
+  }
+  if(step==="role"){
+    q.innerHTML=`
+      <p class="step">Step 3 of 3</p>
+      <h2>Which describes you?</h2>
+      <div class="stack">
+        <button class="btn" onclick="setRole('barber')">I'm a barber</button>
+        <button class="btn" onclick="setRole('stylist')">I'm a hair stylist</button>
+        <button class="btn" onclick="setRole('shop')">I run a barber shop</button>
+        <button class="btn" onclick="setRole('salon')">I run a hair salon</button>
+      </div>
+      <button class="back" onclick="go('boost')">&larr; Back</button>`;
+    return;
+  }
+  if(step==="pros"){
+    q.innerHTML=`
+      <h1>Get booked, free</h1>
+      <p class="sub">Set up a profile with your prices and your chair, and let clients book you without the back and forth.</p>
+      <div class="stack"><button class="btn" onclick="go('boost')">Join as a pro</button></div>`;
+    return;
+  }
+}
+function setNeed(v){need=v;go('loc');}
+function setBoost(v){boost=v;go('role');}
+function setRole(v){role=v;buildSignup();go('signup');}
+
+/* ============ AUTOCOMPLETE ============ */
+let acList=[], acHi=-1;
+const PIN_SVG='<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 22s7-7.1 7-12a7 7 0 1 0-14 0c0 4.9 7 12 7 12z" stroke="#9fb6e8" stroke-width="2"/><circle cx="12" cy="10" r="2.4" fill="#9fb6e8"/></svg>';
+
+function acSuggest(raw){
+  let q=String(raw||"").toLowerCase().trim().replace(/[.,]/g,"").replace(/\s+/g," ");
+  q=q.replace(/\s+(california|calif|ca)$/,"").trim();
+  if(!q) return [];
+  if(/^\d+$/.test(q)){
+    if(q.length<5) return [];
+    const z=q.slice(0,5), r=zipPoint(z);
+    return [{key:z,label:r.label,sub:"ZIP code",zip:true}];
+  }
+  const keys=Object.keys(CITIES);
+  /* a prefix that ends on a word boundary beats one that runs into the next word,
+     so "san" offers San Francisco before Santa Rosa */
+  const rank=k=>{
+    if(k===q) return 0;
+    if(k.startsWith(q)) return (k[q.length]===" "||k.length===q.length)?1:2;
+    return 3;
+  };
+  return keys.filter(k=>k.includes(q))
+             .sort((a,b)=>rank(a)-rank(b)||a.length-b.length||a.localeCompare(b))
+             .slice(0,7)
+             .map(k=>({key:k,label:titleCase(k),sub:stateOf(k)}));
+}
+function acRender(){
+  const box=document.getElementById("ac"), inp=document.getElementById("cityInput");
+  if(!box||!inp) return;
+  if(!acList.length){box.classList.remove("on");box.innerHTML="";inp.setAttribute("aria-expanded","false");return;}
+  box.innerHTML=acList.map((s,i)=>
+    `<li role="option" aria-selected="${i===acHi}" class="${i===acHi?'hi':''}" onmousedown="acPick(${i})">`
+    +PIN_SVG+`<span>${esc(s.label)}</span><span class="st">${esc(s.sub)}</span></li>`).join("");
+  box.classList.add("on"); inp.setAttribute("aria-expanded","true");
+}
+function acType(){
+  const inp=document.getElementById("cityInput"); if(!inp) return;
+  acList=acSuggest(inp.value); acHi=-1; acRender();
+}
+function acClose(){acList=[];acHi=-1;acRender();}
+function acPick(i){
+  const s=acList[i]; if(!s) return;
+  const inp=document.getElementById("cityInput");
+  inp.value = s.zip ? s.key : titleCase(s.key)+(stateOf(s.key)?", "+stateOf(s.key):"");
+  acClose();
+  searchCity(new Event("submit"));
+}
+function acKey(e){
+  if(!acList.length) return;
+  if(e.key==="ArrowDown"){e.preventDefault();acHi=(acHi+1)%acList.length;acRender();}
+  else if(e.key==="ArrowUp"){e.preventDefault();acHi=(acHi-1+acList.length)%acList.length;acRender();}
+  else if(e.key==="Enter"&&acHi>=0){e.preventDefault();acPick(acHi);}
+  else if(e.key==="Escape"){acClose();}
+}
+document.addEventListener("click",e=>{
+  const f=document.querySelector(".sfield");
+  if(f&&!f.contains(e.target)) acClose();
+});
+
+/* ============ SEARCH ============ */
+function zipPoint(z){
+  if(ZIPS[z]) return {c:CITIES[ZIPS[z]],label:titleCase(ZIPS[z])+", "+stateOf(ZIPS[z])};
+  const p3=z.slice(0,3), p2=z.slice(0,2);
+  if(CAZ3[p3]) return {c:CITIES[CAZ3[p3]],label:"ZIP "+z};
+  if(USZ2[p2])  return {c:USZ2[p2],         label:"ZIP "+z};
+  return {c:[39.83,-98.58],label:"ZIP "+z};   /* middle of the country */
+}
+function lookup(raw){
+  let q=String(raw||"").toLowerCase().trim();
+  q=q.replace(/[.]/g,"").replace(/\s+/g," ");
+  if(!q) return null;
+  const zip=q.match(/\b\d{5}\b/);
+  if(zip) return zipPoint(zip[0]);                 /* every 5-digit ZIP lands somewhere */
+  q=q.replace(/,?\s*(california|calif|ca|usa|us|united states)\b/g,"").replace(/,\s*$/,"").trim();
+  q=q.replace(/\s+/g," ");
+  if(CITIES[q]) return {c:CITIES[q],label:titleCase(q)+", "+stateOf(q)};
+  const hit=Object.keys(CITIES).find(k=>k.replace(/\s/g,"")===q.replace(/\s/g,""));
+  if(hit) return {c:CITIES[hit],label:titleCase(hit)+", "+stateOf(hit)};
+  const part=Object.keys(CITIES).find(k=>k.startsWith(q)&&q.length>=3);
+  if(part) return {c:CITIES[part],label:titleCase(part)+", "+stateOf(part)};
+  return null;
+}
+function titleCase(s){return s.replace(/\b[a-z]/g,m=>m.toUpperCase());}
+
+function searchCity(ev){
+  if(ev&&ev.preventDefault) ev.preventDefault();
+  acClose();
+  const el=document.getElementById("cityInput");
+  const errEl=document.getElementById("locErr");
+  const found=lookup(el.value);
+  if(!found){
+    errEl.textContent="We couldn't find that place. Try a city name or a 5-digit ZIP code.";
+    return;
+  }
+  errEl.textContent="";
+  here=found.c; hereName=found.label;
+  let list=BARBERS.map(b=>Object.assign({},b,{d:miles(here[0],here[1],b.lat,b.lng)}))
+                  .filter(b=>b.d<=100);
+  if(need==="cut"||need==="style") list=list.filter(b=>b.s.includes(need));
+  list.sort((a,b)=>a.d-b.d);
+  shown=list; selected=-1;
+  fitView();
+  renderResults();
+  go("results");
+}
+
+function fitView(){
+  if(!here){view={lat:37.3,lng:-120.48,z:26};return;}
+  if(!shown.length){
+    view.lat=here[0]; view.lng=here[1];
+    view.z=(MAPH*0.78)/((100/69)*2.2);     /* frame the empty 100-mile radius */
+    return;
+  }
+  let laMin=here[0],laMax=here[0],lnMin=here[1],lnMax=here[1];
+  shown.forEach(b=>{laMin=Math.min(laMin,b.lat);laMax=Math.max(laMax,b.lat);
+                    lnMin=Math.min(lnMin,b.lng);lnMax=Math.max(lnMax,b.lng);});
+  view.lat=(laMin+laMax)/2; view.lng=(lnMin+lnMax)/2;
+  const k=Math.cos(view.lat*Math.PI/180);
+  const laSpan=Math.max(laMax-laMin,0.004);
+  const lnSpan=Math.max((lnMax-lnMin)*k,0.004);
+  view.z=Math.max(2,Math.min(26000,
+    Math.min((MAPH*0.62)/laSpan,(MAPW*0.62)/lnSpan)));
+}
+
+function renderResults(){
+  const t=document.getElementById("r-title"), c=document.getElementById("r-count"),
+        L=document.getElementById("r-list"), lg=document.getElementById("legend");
+  const what = need==="cut"?"Barbers for haircuts and fades":need==="style"?"Stylists for styling and color":"Barbers and stylists";
+  if(shown.length){
+    t.textContent=`${what} near ${hereName}`;
+    c.textContent=`${shown.length} within 100 miles of ${hereName}, closest first.`;
+    lg.textContent=`${shown.length} within 100 miles`;
+    L.innerHTML='<div class="grid">'+shown.map((b,i)=>`
+      <article class="card ${i===selected?'sel':''}" id="card${i}">
+        <div class="thumb"><span>${esc(b.i)}</span></div>
+        <div class="cbody">
+          <h3>${esc(b.n)}</h3>
+          <p class="addr">${esc(b.a)}</p>
+          <div class="tags">${b.s.map(s=>`<span class="tag">${esc(SERVICE[s])}</span>`).join("")}</div>
+          <div class="meta"><span class="price">From $${b.p}</span><span class="dist">${b.d.toFixed(1)} mi away</span></div>
+          <div class="cbtns">
+            <button class="btn sm" onclick="book('${esc(b.n)}')">Book</button>
+            <button class="btn sm ghost" onclick="msg('${esc(b.n)}')">Message</button>
+          </div>
+        </div>
+      </article>`).join("")+'</div>'
+      +`<p class="note" style="margin-top:18px">Preview listings. Real barbers appear here at launch.</p>`;
+  }else{
+    t.textContent=`No barbers near ${hereName}`;
+    c.textContent=`0 within 100 miles of ${hereName}.`;
+    lg.textContent="0 within 100 miles";
+    L.innerHTML=`
+      <div class="panel empty" style="margin-top:26px">
+        <h3>No barbers near you</h3>
+        <p>We don't have anyone within 100 miles of ${esc(hereName)} yet. Check back soon, we're adding new cities.</p>
+        <div class="stack" style="margin-top:20px">
+          <button class="btn" onclick="nearestTo()">Barbers nearest to me</button>
+          <button class="btn ghost" onclick="go('loc')">Try another city</button>
+        </div>
+      </div>`;
+  }
+  drawMap();
+}
+function nearestTo(){
+  let list=BARBERS.map(b=>Object.assign({},b,{d:here?miles(here[0],here[1],b.lat,b.lng):0}));
+  list.sort((a,b)=>a.d-b.d);
+  shown=list; selected=-1;
+  const t=document.getElementById("r-title"), c=document.getElementById("r-count"),
+        L=document.getElementById("r-list"), lg=document.getElementById("legend");
+  fitView();
+  t.textContent="Barbers nearest to you";
+  c.textContent=here?`Nothing within 100 miles of ${hereName}. The closest is ${list[0].d.toFixed(0)} miles away, in Merced, CA.`:"";
+  lg.textContent="Nearest barbers";
+  L.innerHTML='<div class="grid">'+list.map((b,i)=>`
+      <article class="card" id="card${i}">
+        <div class="thumb"><span>${esc(b.i)}</span></div>
+        <div class="cbody">
+          <h3>${esc(b.n)}</h3>
+          <p class="addr">${esc(b.a)}</p>
+          <div class="tags">${b.s.map(s=>`<span class="tag">${esc(SERVICE[s])}</span>`).join("")}</div>
+          <div class="meta"><span class="price">From $${b.p}</span><span class="dist">${b.d.toFixed(0)} mi away</span></div>
+          <div class="cbtns">
+            <button class="btn sm" onclick="book('${esc(b.n)}')">Book</button>
+            <button class="btn sm ghost" onclick="msg('${esc(b.n)}')">Message</button>
+          </div>
+        </div>
+      </article>`).join("")+'</div>'
+      +`<p class="note" style="margin-top:18px">Preview listings. Real barbers appear here at launch.</p>`;
+  drawMap();
+}
+function pick(i){
+  selected=i; drawMap();
+  document.querySelectorAll('.card').forEach((c,j)=>c.classList.toggle('sel',j===i));
+  const el=document.getElementById('card'+i);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function book(n){alert("Booking opens when "+n+" is on the live app. Nothing was booked.");}
+function msg(n){alert("Messaging opens when "+n+" is on the live app. Nothing was sent.");}
+/* ============ PRO SIGN UP ============ */
+const ROLES={
+ barber:{t:"Create your barber profile",s:"Clients see your name, your chair and your prices.",biz:false,label:"Barber"},
+ stylist:{t:"Create your stylist profile",s:"Clients see your name, your chair and your prices.",biz:false,label:"Hair stylist"},
+ shop:{t:"Register your barber shop",s:"List the shop, then add the chairs working out of it.",biz:true,label:"Barber shop"},
+ salon:{t:"Register your salon",s:"List the salon, then add the stylists working out of it.",biz:true,label:"Hair salon"}
+};
+function buildSignup(){
+  const r=ROLES[role];
+  const n=document.getElementById('su-note');
+  if(n){n.textContent='Nothing is charged and no account is created in this version.';n.style.color='';}
+  document.getElementById("su-title").textContent=r.t;
+  document.getElementById("su-sub").textContent=r.s;
+  const f=document.getElementById("su-fields");
+  if(r.biz){
+    f.innerHTML=`
+      <div><label for="f1">Business name</label><input id="f1" type="text" placeholder="e.g. Main Street Barber Shop"></div>
+      <div><label for="f2">Business type</label><select id="f2">
+        <option${role==="shop"?" selected":""}>Barber shop</option>
+        <option${role==="salon"?" selected":""}>Hair salon</option></select></div>
+      <div><label for="f3">Street address</label><input id="f3" type="text" placeholder="e.g. 450 W Main St"></div>
+      <div class="two">
+        <div><label for="f4">City</label><input id="f4" type="text" placeholder="Merced"></div>
+        <div><label for="f5">ZIP</label><input id="f5" type="text" placeholder="95340"></div>
+      </div>
+      <div><label for="f6">Contact email</label><input id="f6" type="email" placeholder="you@example.com"></div>
+      <div><label for="f7">Chairs working here</label><input id="f7" type="text" placeholder="e.g. 4"></div>`;
+  }else{
+    f.innerHTML=`
+      <div><label for="f1">Your name</label><input id="f1" type="text" placeholder="e.g. Marcus T."></div>
+      <div><label for="f2">I am a</label><select id="f2">
+        <option${role==="barber"?" selected":""}>Barber</option>
+        <option${role==="stylist"?" selected":""}>Hair stylist</option></select></div>
+      <div><label for="f3">Where you work</label><input id="f3" type="text" placeholder="Shop or salon name, or Independent"></div>
+      <div class="two">
+        <div><label for="f4">City</label><input id="f4" type="text" placeholder="Merced"></div>
+        <div><label for="f5">ZIP</label><input id="f5" type="text" placeholder="95340"></div>
+      </div>
+      <div><label for="f6">Contact email</label><input id="f6" type="email" placeholder="you@example.com"></div>
+      <div><label for="f7">Starting price for a cut</label><input id="f7" type="text" placeholder="e.g. 25"></div>`;
+  }
+}
+function val(id){const e=document.getElementById(id);return e?e.value.trim():"";}
+function flag(id,on){
+  const e=document.getElementById(id); if(!e) return;
+  e.style.borderColor = on ? "#ef4444" : "";
+  e.style.boxShadow   = on ? "0 0 0 3px rgba(239,68,68,.18)" : "";
+}
+function submitPro(){
+  const noteEl=document.getElementById("su-note");
+  if(noteEl){
+    const nameMissing=!val("f1"), mailMissing=!val("f6");
+    flag("f1",nameMissing); flag("f6",mailMissing);
+    if(nameMissing||mailMissing){
+      noteEl.textContent = nameMissing&&mailMissing
+        ? "Please add your "+(ROLES[role].biz?"business name":"name")+" and a contact email."
+        : nameMissing ? "Please add your "+(ROLES[role].biz?"business name":"name")+"."
+                      : "Please add a contact email.";
+      noteEl.style.color="#fca5a5";
+      const first=document.getElementById(nameMissing?"f1":"f6"); if(first) first.focus();
+      return;
+    }
+    noteEl.textContent="Nothing is charged and no account is created in this version.";
+    noteEl.style.color="";
+  }
+  proName=val("f1");
+  const city=val("f4")||"—", type=val("f2")||ROLES[role].label,
+        where=val("f3")||"—", price=val("f7")||"—", email=val("f6")||"—";
+  document.getElementById("d-who").textContent=`${proName} · ${type}${city!=="—"?" · "+city:""}`;
+  document.getElementById("d-plan").textContent=boost?"Boost — $20/month":"Free profile";
+  document.getElementById("d-profile").innerHTML=`
+    <div class="rowline"><span class="muted">Name</span><span>${esc(proName)}</span></div>
+    <div class="rowline"><span class="muted">Type</span><span>${esc(type)}</span></div>
+    <div class="rowline"><span class="muted">${ROLES[role].biz?"Address":"Works at"}</span><span>${esc(where)}</span></div>
+    <div class="rowline"><span class="muted">City</span><span>${esc(city)}</span></div>
+    <div class="rowline"><span class="muted">Contact</span><span>${esc(email)}</span></div>
+    <div class="rowline"><span class="muted">${ROLES[role].biz?"Chairs":"From"}</span><span>${ROLES[role].biz?esc(price):"$"+esc(price)}</span></div>
+    <div class="rowline"><span class="muted">Service area</span><span>Within 5 miles</span></div>`;
+  document.getElementById("d-boost").innerHTML=boostCard();
+  go("dash");
+}
+function boostCard(){
+  return boost?`
+      <h3>Boost is on</h3>
+      <p class="muted" style="margin-top:9px">You'd sit at the top of the list in your area for <strong>$20 a month</strong>, cancel any time. Nothing has been charged in this version.</p>
+      <div style="margin-top:16px"><button class="btn sm ghost" onclick="toggleBoost()">Turn Boost off</button></div>`
+    :`<h3>Boost \u2014 $20 a month</h3>
+      <p class="muted" style="margin-top:9px">Sit at the top of the list in your area, cancel any time. Your free profile stays free either way.</p>
+      <div style="margin-top:16px"><button class="btn sm" onclick="toggleBoost()">Turn Boost on</button></div>`;
+}
+function toggleBoost(){
+  boost=!boost;
+  document.getElementById("d-plan").textContent=boost?"Boost \u2014 $20/month":"Free profile";
+  document.getElementById("d-boost").innerHTML=boostCard();
+}
+
+/* ============ START ============ */
+render("home");
+drawMap();
+</script>
+</body>
+</html>
