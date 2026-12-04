@@ -155,6 +155,48 @@ input:focus,select:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,
 .bens{display:flex;gap:30px;flex-wrap:wrap;justify-content:center;margin-top:44px;color:var(--mut);font-size:14px}
 .ben{display:flex;align-items:center;gap:8px}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--blue3)}
+/* ---------- booking calendar ---------- */
+.bookhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.avatar{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#13224a,#0b1534);
+  display:flex;align-items:center;justify-content:center;font-weight:800;color:#8fa8e0;flex:none}
+.calwrap{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px}
+.calwrap>*{min-width:0}
+.cal{min-width:0}
+.day{min-width:0}
+.calnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.calnav strong{font-size:16px}
+.calnav button{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);
+  background:#0b1430;color:var(--txt);font:inherit;font-size:16px;cursor:pointer;line-height:1;
+  transition:background .14s,transform .14s,opacity .14s}
+.calnav button:hover:not(:disabled){background:var(--blue);transform:translateY(-2px)}
+.calnav button:disabled{opacity:.3;cursor:not-allowed}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dow{text-align:center;font-size:11px;font-weight:700;color:var(--mut2);padding:4px 0;letter-spacing:.04em}
+.day{aspect-ratio:1;border:1px solid transparent;border-radius:10px;background:#0b1430;color:var(--txt);
+  font:inherit;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;transition:background .13s,border-color .13s,transform .13s}
+.day:hover:not(.off){background:#16254e;border-color:var(--blue3);transform:translateY(-2px)}
+.day.off{color:#3b4a73;background:transparent;cursor:not-allowed}
+.day.blank{background:transparent;border:0;cursor:default}
+.day.sel{background:var(--blue);border-color:#93b4ff;color:#fff;font-weight:700}
+.day small{font-size:9px;color:var(--mut2);line-height:1}
+.day.sel small{color:#cfe0ff}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.slot{padding:9px 13px;border-radius:9px;border:1px dashed var(--line);background:transparent;
+  color:#4e5f8c;font:inherit;font-size:13.5px;cursor:not-allowed;text-decoration:line-through}
+.banner{display:flex;gap:11px;align-items:flex-start;background:rgba(59,130,246,.1);
+  border:1px solid rgba(59,130,246,.3);border-radius:12px;padding:13px 15px;margin-top:16px}
+.banner svg{flex:none;margin-top:1px}
+.banner p{font-size:13.5px;color:#bfd3ff;line-height:1.55}
+/* ---------- message ---------- */
+textarea{width:100%;background:#0b1430;border:1px solid var(--line);color:var(--txt);font:inherit;
+  font-size:15px;padding:13px 14px;border-radius:11px;outline:none;resize:vertical;min-height:140px;
+  line-height:1.6;transition:border-color .15s,box-shadow .15s}
+textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.17)}
+.bubble{background:#0b1430;border:1px solid var(--line);border-radius:14px;border-top-left-radius:4px;
+  padding:14px 16px;font-size:15px;line-height:1.6;white-space:pre-wrap}
+@media(max-width:760px){.calwrap{grid-template-columns:1fr}}
+@media(max-width:640px){.panel{padding:18px 15px}.day small{display:none}.bookhead h2{font-size:26px}}
 @media(max-width:760px){.cols{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
 @media(max-width:640px){
   .bar{gap:10px;padding:0 14px;height:56px}
@@ -270,6 +312,78 @@ input:focus,select:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,
   </div>
 </section>
 
+
+
+<!-- ============ BOOKING ============ -->
+<section id="s-book" class="screen">
+  <div class="wrap" style="padding-top:40px;max-width:900px">
+    <div class="bookhead">
+      <div class="avatar" id="bk-av"></div>
+      <div>
+        <h2 id="bk-name"></h2>
+        <p class="count" id="bk-meta"></p>
+      </div>
+      <button class="btn sm ghost" style="margin-left:auto" onclick="backToResults()">&larr; Back to results</button>
+    </div>
+
+    <div class="banner">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" stroke="#3b82f6" stroke-width="1.9"/><path d="M12 7.6v5.2" stroke="#3b82f6" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1.1" fill="#3b82f6"/></svg>
+      <p id="bk-banner"></p>
+    </div>
+
+    <div class="calwrap">
+      <div class="panel">
+        <div class="calnav">
+          <button id="bk-prev" onclick="shiftMonth(-1)" aria-label="Previous month">&lsaquo;</button>
+          <strong id="bk-month"></strong>
+          <button id="bk-next" onclick="shiftMonth(1)" aria-label="Next month">&rsaquo;</button>
+        </div>
+        <div class="cal" id="bk-dow"></div>
+        <div class="cal" id="bk-grid" style="margin-top:5px"></div>
+        <p class="note" id="bk-window"></p>
+      </div>
+      <div class="panel">
+        <h3 id="bk-dayhead">Pick a date</h3>
+        <p class="muted" id="bk-daysub" style="margin-top:9px">Choose a day to see their hours.</p>
+        <div class="slots" id="bk-slots"></div>
+        <div class="stack" style="margin-top:20px;align-items:stretch">
+          <button class="btn" onclick="openMsgFor(bkIndex)">Message them instead</button>
+        </div>
+      </div>
+    </div>
+    <div style="height:40px"></div>
+  </div>
+</section>
+
+<!-- ============ MESSAGE ============ -->
+<section id="s-msg" class="screen">
+  <div class="wrap" style="padding-top:44px;max-width:620px">
+    <div class="bookhead">
+      <div class="avatar" id="ms-av"></div>
+      <div>
+        <h2 id="ms-name"></h2>
+        <p class="count" id="ms-meta"></p>
+      </div>
+    </div>
+    <div class="panel" id="ms-form" style="margin-top:22px">
+      <label for="ms-text">Your message</label>
+      <textarea id="ms-text" placeholder="Hi, are you taking new clients? I'm after a mid fade, usually every three weeks."></textarea>
+      <button class="btn" style="width:100%;margin-top:16px" onclick="sendMsg()">Send message</button>
+      <p class="note" id="ms-note">Preview build &mdash; nothing is delivered and no account is created.</p>
+    </div>
+    <div class="panel" id="ms-done" style="display:none;margin-top:22px">
+      <h3>Message saved</h3>
+      <p class="muted" style="margin-top:9px" id="ms-doneline"></p>
+      <div class="bubble" id="ms-bubble" style="margin-top:14px"></div>
+      <p class="note">Nothing was actually sent. This is a preview build, so there is no inbox on the other end yet.</p>
+      <div class="stack" style="margin-top:6px;align-items:stretch">
+        <button class="btn ghost" onclick="backToResults()">Back to results</button>
+      </div>
+    </div>
+    <div style="text-align:center"><button class="back" onclick="backToResults()">&larr; Back</button></div>
+    <div style="height:40px"></div>
+  </div>
+</section>
 
 <!-- ============ ADVERTISER SIGN UP ============ -->
 <section id="s-ads" class="screen">
@@ -657,7 +771,7 @@ let boost=null;         /* true | false */
 let role=null;          /* barber | stylist | shop | salon */
 let proName="";
 
-const SCREENS=["home","results","signup","dash","ads","partners"];
+const SCREENS=["home","results","signup","dash","book","msg","ads","partners"];
 function showScreen(id){
   SCREENS.forEach(s=>document.getElementById("s-"+s).classList.toggle("on",s===id));
   window.scrollTo(0,0);
@@ -909,8 +1023,8 @@ function renderResults(){
           <div class="tags"><span class="tag ty">${esc(TYPE[b.t])}</span>${b.s.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>
           <div class="meta"><span class="price">From $${b.p}</span><span class="dist">${b.d.toFixed(1)} mi away</span></div>
           <div class="cbtns">
-            <button class="btn sm" onclick="book('${esc(b.n)}')">Book</button>
-            <button class="btn sm ghost" onclick="msg('${esc(b.n)}')">Message</button>
+            <button class="btn sm" onclick="openBook(${i})">Book</button>
+            <button class="btn sm ghost" onclick="openMsgFor(${i})">Message</button>
           </div>
         </div>
       </article>`).join("")+'</div>'
@@ -957,8 +1071,8 @@ function nearestTo(){
           <div class="tags"><span class="tag ty">${esc(TYPE[b.t])}</span>${b.s.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>
           <div class="meta"><span class="price">From $${b.p}</span><span class="dist">${b.d.toFixed(0)} mi away</span></div>
           <div class="cbtns">
-            <button class="btn sm" onclick="book('${esc(b.n)}')">Book</button>
-            <button class="btn sm ghost" onclick="msg('${esc(b.n)}')">Message</button>
+            <button class="btn sm" onclick="openBook(${i})">Book</button>
+            <button class="btn sm ghost" onclick="openMsgFor(${i})">Message</button>
           </div>
         </div>
       </article>`).join("")+'</div>'
@@ -971,8 +1085,6 @@ function pick(i){
   const el=document.getElementById('card'+i);
   if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
 }
-function book(n){alert("Booking opens when "+n+" is on the live app. Nothing was booked.");}
-function msg(n){alert("Messaging opens when "+n+" is on the live app. Nothing was sent.");}
 /* ============ PRO SIGN UP ============ */
 const ROLES={
  barber:{t:"Create your barber profile",s:"Clients see your name, your chair and your prices.",biz:false,label:"Barber"},
@@ -1069,6 +1181,136 @@ function toggleBoost(){
   document.getElementById("d-boost").innerHTML=boostCard();
 }
 
+
+
+/* ============ BOOKING CALENDAR ============ */
+const DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const MONTHS=["January","February","March","April","May","June","July",
+              "August","September","October","November","December"];
+const BOOK_DAYS=30;                       /* how far ahead the calendar opens */
+let bkIndex=-1, bkMonth=null, bkPick=null;
+
+const midnight=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return midnight(x);};
+const sameDay=(a,b)=>a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+const DOWFULL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const longDate=d=>`${DOWFULL[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+
+/* The hours a shop of this kind would normally run. Nothing here is bookable yet. */
+function hoursFor(b,d){
+  const dow=d.getDay();                      /* 0 Sun .. 6 Sat */
+  if(dow===0) return null;                   /* closed Sundays */
+  const start=dow===6?9:(b.t==="stylist"?10:9);
+  const end  =dow===6?16:(b.t==="stylist"?19:18);
+  const out=[];
+  for(let m=start*60;m<end*60;m+=30){
+    const hh=Math.floor(m/60), mm=m%60;
+    const ampm=hh<12?"am":"pm";
+    const h12=hh%12===0?12:hh%12;
+    out.push(`${h12}:${String(mm).padStart(2,"0")} ${ampm}`);
+  }
+  return out;
+}
+
+function openBook(i){
+  const b=shown[i]; if(!b) return;
+  bkIndex=i; bkPick=null;
+  const today=midnight(new Date());
+  bkMonth=new Date(today.getFullYear(),today.getMonth(),1);
+  document.getElementById("bk-av").textContent=b.i;
+  document.getElementById("bk-name").textContent=b.n;
+  document.getElementById("bk-meta").textContent=`${TYPE[b.t]} · ${b.a} · from $${b.p}`;
+  document.getElementById("bk-banner").textContent =
+    `${b.n} hasn't opened a calendar yet, so there are no openings to book. Real availability shows here once they're on the app. You can still send a message.`;
+  document.getElementById("bk-window").textContent =
+    `Bookings open up to ${BOOK_DAYS} days ahead.`;
+  document.getElementById("bk-dow").innerHTML=DOW.map(d=>`<div class="dow">${d}</div>`).join("");
+  document.getElementById("bk-dayhead").textContent="Pick a date";
+  document.getElementById("bk-daysub").textContent="Choose a day to see their hours.";
+  document.getElementById("bk-slots").innerHTML="";
+  drawCal();
+  showScreen("book"); navOn("clients");
+}
+
+function drawCal(){
+  const b=shown[bkIndex]; if(!b) return;
+  const today=midnight(new Date()), last=addDays(today,BOOK_DAYS);
+  document.getElementById("bk-month").textContent=
+    MONTHS[bkMonth.getMonth()]+" "+bkMonth.getFullYear();
+  const first=new Date(bkMonth.getFullYear(),bkMonth.getMonth(),1);
+  const lead=(first.getDay()+6)%7;                       /* Monday-first grid */
+  const days=new Date(bkMonth.getFullYear(),bkMonth.getMonth()+1,0).getDate();
+  let g="";
+  for(let i=0;i<lead;i++) g+=`<div class="day blank"></div>`;
+  for(let d=1;d<=days;d++){
+    const cur=new Date(bkMonth.getFullYear(),bkMonth.getMonth(),d);
+    const past=cur<today, far=cur>last;
+    const off=past||far;
+    const sel=sameDay(cur,bkPick);
+    g+=`<button class="day${off?" off":""}${sel?" sel":""}"${off?" disabled":""} onclick="pickDay(${d})">`
+      +`${d}${off?"":`<small>0 free</small>`}</button>`;
+  }
+  document.getElementById("bk-grid").innerHTML=g;
+  const prev=document.getElementById("bk-prev"), next=document.getElementById("bk-next");
+  prev.disabled = bkMonth.getFullYear()===today.getFullYear()&&bkMonth.getMonth()===today.getMonth();
+  next.disabled = bkMonth.getFullYear()===last.getFullYear()&&bkMonth.getMonth()===last.getMonth();
+}
+
+function shiftMonth(n){
+  bkMonth=new Date(bkMonth.getFullYear(),bkMonth.getMonth()+n,1);
+  drawCal();
+}
+
+function pickDay(d){
+  const b=shown[bkIndex]; if(!b) return;
+  bkPick=new Date(bkMonth.getFullYear(),bkMonth.getMonth(),d);
+  drawCal();
+  const hrs=hoursFor(b,bkPick);
+  document.getElementById("bk-dayhead").textContent="No openings on "+longDate(bkPick);
+  if(!hrs){
+    document.getElementById("bk-daysub").textContent=`${b.n} is closed on Sundays.`;
+    document.getElementById("bk-slots").innerHTML="";
+    return;
+  }
+  document.getElementById("bk-daysub").textContent=
+    `These are the hours ${b.n} would normally work. None are bookable yet.`;
+  document.getElementById("bk-slots").innerHTML=
+    hrs.map(t=>`<span class="slot" aria-disabled="true">${t}</span>`).join("");
+}
+
+function backToResults(){ showScreen("results"); navOn("clients"); }
+
+/* ============ MESSAGING ============ */
+let msIndex=-1;
+function openMsgFor(i){
+  const b=shown[i]; if(!b) return;
+  msIndex=i;
+  document.getElementById("ms-av").textContent=b.i;
+  document.getElementById("ms-name").textContent="Message "+b.n;
+  document.getElementById("ms-meta").textContent=`${TYPE[b.t]} · ${b.a}`;
+  const t=document.getElementById("ms-text"); t.value=""; t.style.borderColor=""; t.style.boxShadow="";
+  const n=document.getElementById("ms-note");
+  n.textContent="Preview build — nothing is delivered and no account is created."; n.style.color="";
+  document.getElementById("ms-form").style.display="";
+  document.getElementById("ms-done").style.display="none";
+  showScreen("msg"); navOn("clients");
+  setTimeout(()=>t.focus(),40);
+}
+function sendMsg(){
+  const b=shown[msIndex]; if(!b) return;
+  const t=document.getElementById("ms-text"), note=document.getElementById("ms-note");
+  if(!t.value.trim()){
+    note.textContent="Write a message first."; note.style.color="#fca5a5";
+    t.style.borderColor="#ef4444"; t.style.boxShadow="0 0 0 3px rgba(239,68,68,.18)";
+    t.focus(); return;
+  }
+  document.getElementById("ms-doneline").textContent=
+    `Here's what you wrote to ${b.n}.`;
+  document.getElementById("ms-bubble").textContent=t.value.trim();
+  document.getElementById("ms-form").style.display="none";
+  document.getElementById("ms-done").style.display="";
+  window.scrollTo(0,0);
+}
 
 /* ============ ADVERTISER SIGN UP ============ */
 function resetAd(){
