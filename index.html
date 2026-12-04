@@ -250,7 +250,10 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
         <h2 id="r-title">Barbers near you</h2>
         <p class="count" id="r-count"></p>
       </div>
-      <button class="btn sm ghost" onclick="go('loc')">Change location</button>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="pill" id="r-who" style="display:none"></span>
+        <button class="btn sm ghost" onclick="go('loc')">Change location</button>
+      </div>
     </div>
 
     <div class="mapbox" style="margin-top:22px">
@@ -348,6 +351,7 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
         <div class="slots" id="bk-slots"></div>
         <div class="stack" style="margin-top:20px;align-items:stretch">
           <button class="btn" onclick="openMsgFor(bkIndex)">Message them instead</button>
+          <button class="btn ghost" id="bk-join" style="display:none" onclick="go('accountform')">Create an account to get notified</button>
         </div>
       </div>
     </div>
@@ -669,6 +673,7 @@ function miles(a,b,c,d){
   const h=Math.sin(dLat/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin(dLng/2)**2;
   return 2*R*Math.asin(Math.sqrt(h));
 }
+function dot(s){return /[.!?]$/.test(s)?s:s+".";}
 function esc(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
 
 let shown=[], here=null, hereName="", selected=-1;
@@ -767,6 +772,7 @@ function drawMap(){
 function zoomBy(f){view.z=Math.max(1.6,Math.min(900,view.z*f));drawMap();}
 /* ============ STATE ============ */
 let need=null;          /* "cut" | "style" | "all" */
+let account=null;       /* null | "guest" | {name,email} */
 let boost=null;         /* true | false */
 let role=null;          /* barber | stylist | shop | salon */
 let proName="";
@@ -787,7 +793,7 @@ function go(where){
   if(where==="ads"){resetAd();showScreen("ads");navOn("partners");return;}
   if(where==="partners"){showScreen("partners");navOn("partners");return;}
   showScreen("home");
-  navOn(where==="clients"||where==="need"||where==="loc"?"clients":where==="pros"||where==="boost"||where==="role"?"pros":"home");
+  navOn(["clients","need","account","accountform","loc"].includes(where)?"clients":where==="pros"||where==="boost"||where==="role"?"pros":"home");
   render(where);
 }
 
@@ -797,7 +803,7 @@ function render(step){
     q.innerHTML=`
       <h1>Bonkers for Barbers</h1>
       <p class="sub">Find your barber. Book in minutes.</p>
-      <p class="step" style="margin-top:38px">Step 1 of 3</p>
+      <p class="step" style="margin-top:38px">Step 1</p>
       <h2>What brings you here?</h2>
       <div class="stack">
         <button class="btn" onclick="go('need')">I need a haircut or hair care</button>
@@ -813,7 +819,7 @@ function render(step){
   }
   if(step==="need"){
     q.innerHTML=`
-      <p class="step">Step 2 of 3</p>
+      <p class="step">Step 2 of 4</p>
       <h2>What do you need today?</h2>
       <div class="stack">
         <button class="btn" onclick="setNeed('cut')">A haircut or fade &mdash; show me barbers</button>
@@ -823,9 +829,38 @@ function render(step){
       <button class="back" onclick="go('home')">&larr; Back</button>`;
     return;
   }
+  if(step==="account"){
+    q.innerHTML=`
+      <p class="step">Step 3 of 4</p>
+      <h2>Want an account?</h2>
+      <p class="sub">An account keeps your bookings and messages in one place. You don't need one to look around.</p>
+      <div class="stack">
+        <button class="btn" onclick="go('accountform')">Create a free account</button>
+        <button class="btn ghost" onclick="setGuest()">Continue as guest</button>
+      </div>
+      <p class="hint">Free either way. We never charge clients.</p>
+      <button class="back" onclick="go('need')">&larr; Back</button>`;
+    return;
+  }
+  if(step==="accountform"){
+    q.innerHTML=`
+      <p class="step">Step 3 of 4</p>
+      <h2>Create your account</h2>
+      <div class="panel" style="margin-top:26px;width:100%;max-width:430px">
+        <div class="fields">
+          <div><label for="c1">Your name</label><input id="c1" type="text" placeholder="e.g. Marcello V."></div>
+          <div><label for="c2">Email</label><input id="c2" type="email" placeholder="you@example.com"></div>
+        </div>
+        <button class="btn" style="width:100%;margin-top:18px" onclick="submitAccount()">Create account</button>
+        <p class="note" id="c-note">No password yet \u2014 sign-in is added when the app goes live. Nothing is stored.</p>
+      </div>
+      <button class="back" onclick="go('account')">&larr; Back</button>`;
+    setTimeout(()=>{const e=document.getElementById("c1"); if(e) e.focus();},40);
+    return;
+  }
   if(step==="loc"){
     q.innerHTML=`
-      <p class="step">Step 3 of 3</p>
+      <p class="step">Step 4 of 4</p>
       <h2>Where are you located?</h2>
       <p class="sub">Type your city or ZIP and we'll show barbers within 100 miles.</p>
       <form class="search" onsubmit="searchCity(event)" autocomplete="off">
@@ -840,7 +875,7 @@ function render(step){
       </form>
       <p class="err" id="locErr"></p>
       <p class="hint">Any US city or ZIP works. We'll tell you honestly if nobody's near you yet.</p>
-      <button class="back" onclick="go('need')">&larr; Back</button>`;
+      <button class="back" onclick="go('account')">&larr; Back</button>`;
     setTimeout(()=>{const el=document.getElementById("cityInput"); if(el) el.focus();},40);
     return;
   }
@@ -884,7 +919,27 @@ function render(step){
     return;
   }
 }
-function setNeed(v){need=v;go('loc');}
+function setNeed(v){need=v;go('account');}
+function setGuest(){account="guest";go('loc');}
+function submitAccount(){
+  const note=document.getElementById("c-note");
+  const noName=!val("c1"), noMail=!val("c2");
+  flag("c1",noName); flag("c2",noMail);
+  if(noName||noMail){
+    note.textContent = noName&&noMail ? "Please add your name and an email."
+                     : noName ? "Please add your name." : "Please add an email.";
+    note.style.color="#fca5a5";
+    const f=document.getElementById(noName?"c1":"c2"); if(f) f.focus();
+    return;
+  }
+  account={name:val("c1"),email:val("c2")};
+  go('loc');
+}
+function whoLabel(){
+  if(account&&account.name) return account.name;
+  if(account==="guest") return "Guest";
+  return "";
+}
 function setBoost(v){boost=v;go('role');}
 function setRole(v){role=v;buildSignup();go('signup');}
 
@@ -1004,7 +1059,14 @@ function fitView(){
   view.z=(MAPH*0.84)/(2*ringDeg);
 }
 
+function renderWho(){
+  const el=document.getElementById("r-who"); if(!el) return;
+  if(account&&account.name){ el.textContent="Signed in as "+account.name; el.style.display=""; }
+  else if(account==="guest"){ el.textContent="Browsing as guest"; el.style.display=""; }
+  else { el.style.display="none"; }
+}
 function renderResults(){
+  renderWho();
   const t=document.getElementById("r-title"), c=document.getElementById("r-count"),
         L=document.getElementById("r-list"), lg=document.getElementById("legend");
   const what = need==="cut"?"Barbers":need==="style"?"Hair stylists":"Barbers and stylists";
@@ -1229,6 +1291,8 @@ function openBook(i){
   document.getElementById("bk-daysub").textContent="Choose a day to see their hours.";
   document.getElementById("bk-slots").innerHTML="";
   drawCal();
+  const join=document.getElementById("bk-join");
+  if(join) join.style.display = (account&&account.name) ? "none" : "";
   showScreen("book"); navOn("clients");
 }
 
@@ -1305,7 +1369,8 @@ function sendMsg(){
     t.focus(); return;
   }
   document.getElementById("ms-doneline").textContent=
-    `Here's what you wrote to ${b.n}.`;
+    (account&&account.name ? dot(`${account.name} \u2014 here's what you wrote to ${b.n}`)
+                           : dot(`Here's what you wrote to ${b.n}`));
   document.getElementById("ms-bubble").textContent=t.value.trim();
   document.getElementById("ms-form").style.display="none";
   document.getElementById("ms-done").style.display="";
