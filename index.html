@@ -155,6 +155,38 @@ input:focus,select:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,
 .bens{display:flex;gap:30px;flex-wrap:wrap;justify-content:center;margin-top:44px;color:var(--mut);font-size:14px}
 .ben{display:flex;align-items:center;gap:8px}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--blue3)}
+/* ---------- boost ---------- */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:26px;width:100%;max-width:720px;text-align:left}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 20px 22px;position:relative}
+.plan.hot{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.18)}
+.plan h3{font-size:17px}
+.plan .price{font-size:30px;font-weight:800;margin-top:8px;letter-spacing:-.02em}
+.plan .per{font-size:14px;font-weight:600;color:var(--mut)}
+.plan ul{list-style:none;margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.plan li{display:flex;gap:9px;font-size:14px;line-height:1.5;color:var(--txt)}
+.plan li.no{color:var(--mut2)}
+.plan li span.ic{flex:none;width:17px;height:17px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:11px;font-weight:800;margin-top:1px}
+.plan li span.yes{background:rgba(59,130,246,.22);color:#9dc0ff}
+.plan li span.nope{background:rgba(255,255,255,.06);color:#56688f}
+.badge{position:absolute;top:-10px;right:16px;font-size:11px;font-weight:800;letter-spacing:.05em;
+  text-transform:uppercase;background:var(--blue);color:#fff;padding:4px 10px;border-radius:999px}
+@media(max-width:720px){.plans{grid-template-columns:1fr}}
+/* ---------- checkout ---------- */
+.order{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:left}
+.orow{display:flex;justify-content:space-between;gap:14px;padding:11px 0;font-size:15px}
+.orow+.orow{border-top:1px solid rgba(255,255,255,.07)}
+.orow.total{font-weight:800;font-size:18px;padding-top:14px}
+.paybox{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:16px;text-align:left}
+.ro{width:100%;background:#0a1226;border:1px solid var(--line);color:var(--mut);font:inherit;
+  font-size:15px;padding:12px 14px;border-radius:10px;letter-spacing:.04em;cursor:not-allowed}
+.cardrow{display:grid;grid-template-columns:1fr 90px 80px;gap:10px}
+.demo{display:flex;gap:11px;align-items:flex-start;background:rgba(234,179,8,.09);
+  border:1px solid rgba(234,179,8,.32);border-radius:12px;padding:13px 15px;margin-bottom:16px;text-align:left}
+.demo p{font-size:13.5px;color:#f3d990;line-height:1.55}
+.demo svg{flex:none;margin-top:1px}
+.receipt{font-size:14px}
+@media(max-width:560px){.cardrow{grid-template-columns:1fr}}
 /* ---------- booking calendar ---------- */
 .bookhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .avatar{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,#13224a,#0b1534);
@@ -316,6 +348,64 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
 </section>
 
 
+
+
+<!-- ============ BOOST CHECKOUT ============ -->
+<section id="s-pay" class="screen">
+  <div class="wrap" style="padding-top:44px;max-width:540px">
+    <p class="step">Checkout</p>
+    <h2 id="pay-head">Start Boost</h2>
+
+    <div id="pay-form">
+      <div class="demo" style="margin-top:22px">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3.6 2.6 20h18.8L12 3.6z" stroke="#eab308" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4" stroke="#eab308" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1.05" fill="#eab308"/></svg>
+        <p><strong>Demo checkout.</strong> The card below is a published test number, and the fields can't be edited. No real card can be entered here and nothing is charged.</p>
+      </div>
+
+      <div class="order">
+        <div class="orow"><span>Boost &mdash; top of the list in your area</span><span>$20.00</span></div>
+        <div class="orow"><span class="muted">Billing</span><span class="muted">Monthly, cancel any time</span></div>
+        <div class="orow"><span class="muted">Free profile</span><span class="muted">Included, always $0</span></div>
+        <div class="orow total"><span>Due today</span><span>$20.00</span></div>
+      </div>
+
+      <div class="paybox">
+        <h3 style="font-size:15px;margin-bottom:14px">Card details</h3>
+        <div class="fields">
+          <div><label>Name on card</label><input class="ro" value="Test Cardholder" readonly tabindex="-1"></div>
+          <div><label>Card number</label><input class="ro" value="4242 4242 4242 4242" readonly tabindex="-1"></div>
+          <div class="cardrow">
+            <div><label>Expiry</label><input class="ro" value="12 / 30" readonly tabindex="-1"></div>
+            <div><label>CVC</label><input class="ro" value="123" readonly tabindex="-1"></div>
+            <div><label>ZIP</label><input class="ro" value="95340" readonly tabindex="-1"></div>
+          </div>
+        </div>
+        <button class="btn" style="width:100%;margin-top:18px" onclick="payBoost()">Pay $20.00 and start Boost</button>
+        <p class="note">You'd be charged $20.00 today and monthly after that. Not in this preview.</p>
+      </div>
+      <div style="text-align:center"><button class="back" id="pay-back">&larr; Back</button></div>
+    </div>
+
+    <div id="pay-done" style="display:none">
+      <div class="panel" style="margin-top:22px">
+        <h3>Boost is on</h3>
+        <p class="muted" style="margin-top:9px">Here's what a receipt would look like.</p>
+        <div class="receipt" style="margin-top:14px">
+          <div class="rowline"><span class="muted">Item</span><span>Boost, monthly</span></div>
+          <div class="rowline"><span class="muted">Amount</span><span>$20.00</span></div>
+          <div class="rowline"><span class="muted">Card</span><span>Visa ending 4242</span></div>
+          <div class="rowline"><span class="muted">Next billing date</span><span id="pay-next"></span></div>
+          <div class="rowline"><span class="muted">Status</span><span class="pill">Not charged</span></div>
+        </div>
+        <p class="note">No payment was taken and no card was stored. This is a preview build.</p>
+        <div class="stack" style="margin-top:6px;align-items:stretch">
+          <button class="btn" id="pay-go">Continue</button>
+        </div>
+      </div>
+    </div>
+    <div style="height:40px"></div>
+  </div>
+</section>
 
 <!-- ============ BOOKING ============ -->
 <section id="s-book" class="screen">
@@ -777,7 +867,7 @@ let boost=null;         /* true | false */
 let role=null;          /* barber | stylist | shop | salon */
 let proName="";
 
-const SCREENS=["home","results","signup","dash","book","msg","ads","partners"];
+const SCREENS=["home","results","signup","dash","pay","book","msg","ads","partners"];
 function showScreen(id){
   SCREENS.forEach(s=>document.getElementById("s-"+s).classList.toggle("on",s===id));
   window.scrollTo(0,0);
@@ -793,7 +883,7 @@ function go(where){
   if(where==="ads"){resetAd();showScreen("ads");navOn("partners");return;}
   if(where==="partners"){showScreen("partners");navOn("partners");return;}
   showScreen("home");
-  navOn(["clients","need","account","accountform","loc"].includes(where)?"clients":where==="pros"||where==="boost"||where==="role"?"pros":"home");
+  navOn(["clients","need","account","accountform","loc"].includes(where)?"clients":["pros","boost","boostinfo","role"].includes(where)?"pros":"home");
   render(where);
 }
 
@@ -892,10 +982,51 @@ function render(step){
       <h2>Want to boost your profile?</h2>
       <p class="sub">A profile is free forever. Boost puts you at the top of the list in your area for <strong>$20 a month</strong>, and you can cancel any time.</p>
       <div class="stack">
-        <button class="btn" onclick="setBoost(true)">Yes, tell me about Boost</button>
+        <button class="btn" onclick="go('boostinfo')">Yes, tell me about Boost</button>
         <button class="btn ghost" onclick="setBoost(false)">No thanks, the free profile is fine</button>
       </div>
       <button class="back" onclick="go('home')">&larr; Back</button>`;
+    return;
+  }
+  if(step==="boostinfo"){
+    q.innerHTML=`
+      <p class="step">About Boost</p>
+      <h2>What Boost actually does</h2>
+      <p class="sub">Your profile is free forever. Boost is the one thing we charge for, and it only changes where you sit in the list.</p>
+      <div class="plans">
+        <div class="plan">
+          <h3>Free profile</h3>
+          <div class="price">$0<span class="per"> / month</span></div>
+          <ul>
+            <li><span class="ic yes">&check;</span>Profile with your prices and photos</li>
+            <li><span class="ic yes">&check;</span>Clients can book you</li>
+            <li><span class="ic yes">&check;</span>Messages from clients</li>
+            <li><span class="ic yes">&check;</span>You keep it if you change shops</li>
+            <li class="no"><span class="ic nope">&ndash;</span>Listed by distance, like everyone else</li>
+            <li class="no"><span class="ic nope">&ndash;</span>No highlight on your card</li>
+          </ul>
+        </div>
+        <div class="plan hot">
+          <span class="badge">Boost</span>
+          <h3>Boosted profile</h3>
+          <div class="price">$20<span class="per"> / month</span></div>
+          <ul>
+            <li><span class="ic yes">&check;</span>Everything in the free profile</li>
+            <li><span class="ic yes">&check;</span>Top of the list in your area</li>
+            <li><span class="ic yes">&check;</span>Your card is highlighted</li>
+            <li><span class="ic yes">&check;</span>A Boosted badge on your listing</li>
+            <li><span class="ic yes">&check;</span>Cancel any month, no contract</li>
+            <li><span class="ic yes">&check;</span>Turn it off and your free profile stays</li>
+          </ul>
+        </div>
+      </div>
+      <p class="hint" style="max-width:560px">Boost changes your position, not your reviews or your prices. We don't hide free profiles, and we never charge clients.</p>
+      <div class="stack">
+        <button class="btn" onclick="openPay('role')">Continue with Boost &mdash; $20/month</button>
+        <button class="btn ghost" onclick="setBoost(false)">Start with the free profile</button>
+      </div>
+      <p class="note">Nothing is charged in this preview, and you can switch either way later from your dashboard.</p>
+      <button class="back" onclick="go('boost')">&larr; Back</button>`;
     return;
   }
   if(step==="role"){
@@ -1238,12 +1369,39 @@ function boostCard(){
       <div style="margin-top:16px"><button class="btn sm" onclick="toggleBoost()">Turn Boost on</button></div>`;
 }
 function toggleBoost(){
-  boost=!boost;
+  if(!boost){ openPay("dash"); return; }     /* turning it on goes through checkout */
+  boost=false;
   document.getElementById("d-plan").textContent=boost?"Boost \u2014 $20/month":"Free profile";
   document.getElementById("d-boost").innerHTML=boostCard();
 }
 
 
+
+
+/* ============ BOOST CHECKOUT ============ */
+let payReturn="role";
+function openPay(back){
+  payReturn=back||"role";
+  document.getElementById("pay-form").style.display="";
+  document.getElementById("pay-done").style.display="none";
+  const next=new Date(); next.setMonth(next.getMonth()+1);
+  document.getElementById("pay-next").textContent=longDate(next)+" "+next.getFullYear();
+  document.getElementById("pay-back").onclick=()=>{
+    if(payReturn==="dash"){ showScreen("dash"); navOn("pros"); }
+    else { go("boostinfo"); }
+  };
+  document.getElementById("pay-go").onclick=()=>{
+    if(payReturn==="dash"){ submitPro(); }
+    else { go("role"); }
+  };
+  showScreen("pay"); navOn("pros");
+}
+function payBoost(){
+  boost=true;
+  document.getElementById("pay-form").style.display="none";
+  document.getElementById("pay-done").style.display="";
+  window.scrollTo(0,0);
+}
 
 /* ============ BOOKING CALENDAR ============ */
 const DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
