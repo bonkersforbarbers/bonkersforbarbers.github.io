@@ -399,6 +399,12 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
         <button class="btn sm" onclick="copyShare()">Copy link</button>
       </div>
       <p class="note" id="sh-note"></p>
+      <div class="sharebox" style="margin-top:14px">
+        <button class="btn sm ghost" onclick="exportData('pro-backup')">Download a backup</button>
+        <button class="btn sm ghost" onclick="document.getElementById('pro-import').click()">Restore from a backup</button>
+        <input id="pro-import" type="file" accept="application/json,.json" style="display:none" onchange="importData(event,'pro-backup')">
+      </div>
+      <p class="note" id="pro-backup">Keeps your shop, staff and schedules if you clear this browser or move to another device.</p>
     </div>
 
     <div class="panel" style="margin-top:20px" id="d-staff">
@@ -508,6 +514,12 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
     </div>
     <p class="note" id="ac-photonote">Your photo stays in this browser. Nothing is uploaded anywhere.</p>
     <p class="note">Your account, bookings and favourites are saved in this browser, so they survive a refresh and a new tab. They don't follow you to another device. <button class="btn sm ghost" style="margin-left:6px" onclick="wipeSaved()">Sign out and clear</button></p>
+    <div class="sharebox" style="margin-top:4px">
+      <button class="btn sm ghost" onclick="exportData('ac-backup')">Download a backup</button>
+      <button class="btn sm ghost" onclick="document.getElementById('ac-import').click()">Restore from a backup</button>
+      <input id="ac-import" type="file" accept="application/json,.json" style="display:none" onchange="importData(event,'ac-backup')">
+    </div>
+    <p class="note" id="ac-backup">A backup file holds your account, favourites, bookings and, if you have one, your shop and its staff.</p>
 
     <div class="sec" style="padding-top:26px">
       <h3>Favourites</h3>
@@ -2004,6 +2016,83 @@ function load(){
 function wipeSaved(){
   try{ localStorage.removeItem(STORE); }catch(e){}
   location.href=location.origin+location.pathname;
+}
+
+
+/* ============ BACKUP: EXPORT AND IMPORT ============ */
+function snapshot(){
+  return {
+    app:"bonkers-for-barbers", version:1, savedAt:new Date().toISOString(),
+    account:account, photo:photo, favs:FAVS,
+    reservations:RESERVATIONS, messages:MESSAGES,
+    chairs:CHAIRS, listing:myListing, boost:boost, role:role, proName:proName,
+    seq:seq, chairSeq:chairSeq
+  };
+}
+function exportData(noteId){
+  const note=document.getElementById(noteId);
+  try{
+    const data=JSON.stringify(snapshot(),null,2);
+    const blob=new Blob([data],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    const d=new Date();
+    a.href=url;
+    a.download=`bonkers-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    if(note){ note.textContent="Backup downloaded. Keep the file somewhere safe."; note.style.color=""; }
+  }catch(e){
+    if(note){ note.textContent="Couldn't build the backup file."; note.style.color="#fca5a5"; }
+  }
+}
+function importData(ev,noteId){
+  const note=document.getElementById(noteId);
+  const f=ev.target.files&&ev.target.files[0];
+  ev.target.value="";
+  if(!f) return;
+  const r=new FileReader();
+  r.onerror=()=>{ if(note){note.textContent="That file couldn't be read.";note.style.color="#fca5a5";} };
+  r.onload=()=>{
+    let d;
+    try{ d=JSON.parse(r.result); }catch(e){
+      if(note){note.textContent="That isn't a valid backup file.";note.style.color="#fca5a5";} return;
+    }
+    if(!d||d.app!=="bonkers-for-barbers"){
+      if(note){note.textContent="That file isn't a Bonkers for Barbers backup.";note.style.color="#fca5a5";} return;
+    }
+    loading=true;
+    try{
+      /* drop the previously restored listing so importing twice can't duplicate it */
+      if(myListing){
+        const old=BARBERS.findIndex(b=>b.n===myListing.n&&b.mine);
+        if(old>=0) BARBERS.splice(old,1);
+      }
+      account=d.account||null; photo=d.photo||null;
+      FAVS=Array.isArray(d.favs)?d.favs:[];
+      RESERVATIONS=Array.isArray(d.reservations)?d.reservations:[];
+      MESSAGES=Array.isArray(d.messages)?d.messages:[];
+      CHAIRS=Array.isArray(d.chairs)?d.chairs.map(c=>Object.assign({plan:{}},c)):[];
+      boost=!!d.boost; role=d.role||null; proName=d.proName||"";
+      seq=Number(d.seq)||1; chairSeq=Number(d.chairSeq)||1;
+      myListing=null;
+      if(d.listing&&d.listing.n){
+        const at=BARBERS.findIndex(b=>b.n===d.listing.n);
+        if(at>=0) BARBERS.splice(at,1,d.listing); else BARBERS.push(d.listing);
+        myListing=d.listing;
+        if(CHAIRS.length) myListing.chairs=CHAIRS; else if(myListing.chairs) CHAIRS=myListing.chairs;
+        scChair=CHAIRS[0]?CHAIRS[0].id:null; edChair=scChair;
+      }
+      const nav=document.getElementById("nav-account");
+      if(nav&&((account&&account.name)||FAVS.length)) nav.style.display="";
+    }finally{ loading=false; }
+    save();
+    if(myListing) renderPro();
+    renderFavs(); renderAccount();
+    const when=d.savedAt?new Date(d.savedAt).toLocaleString():"an earlier session";
+    if(note){ note.textContent=`Restored from ${when}.`; note.style.color=""; }
+  };
+  r.readAsText(f);
 }
 
 /* ============ FAVOURITES ============ */
