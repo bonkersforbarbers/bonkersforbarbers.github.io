@@ -360,8 +360,8 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
     <p class="sub" id="su-sub" style="margin-bottom:26px"></p>
     <div class="panel">
       <div class="fields" id="su-fields"></div>
-      <button class="btn" style="width:100%;margin-top:22px" onclick="submitPro()">Create my profile</button>
-      <p class="note" id="su-note">Nothing is charged and no account is created in this version.</p>
+      <button class="btn" id="su-go" style="width:100%;margin-top:22px" onclick="submitPro()">Create my profile</button>
+      <p class="note" id="su-note">Nothing is charged.</p>
     </div>
     <div style="text-align:center"><button class="back" onclick="go('role')">&larr; Back</button></div>
     <div style="height:40px"></div>
@@ -375,6 +375,7 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
       <div>
         <h2>Your dashboard</h2>
         <p class="count" id="d-who"></p>
+        <p class="note" id="d-pub" style="margin-top:6px"></p>
       </div>
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
         <span class="pill" id="d-plan">Free profile</span>
@@ -1803,7 +1804,7 @@ const ROLES={
 function buildSignup(){
   const r=ROLES[role];
   const n=document.getElementById('su-note');
-  if(n){n.textContent='Nothing is charged and no account is created in this version.';n.style.color='';}
+  if(n){n.textContent='Nothing is charged.';n.style.color='';}
   document.getElementById("su-title").textContent=r.t;
   document.getElementById("su-sub").textContent=r.s;
   const f=document.getElementById("su-fields");
@@ -1838,7 +1839,22 @@ function buildSignup(){
       <div><label for="f6">Contact email</label><input id="f6" type="email" placeholder="you@example.com"></div>
       <div><label for="f7">Starting price for a cut</label><input id="f7" type="text" placeholder="e.g. 25"></div>`;
   }
+  /* a profile only goes live if it belongs to an account, so ask here */
+  if(!(session&&session.access_token)){
+    f.innerHTML += `
+      <div style="margin-top:4px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1)">
+        <p style="font-weight:600;margin:0 0 4px">${proSignIn?"Sign in":"Choose a password"}</p>
+        <p class="note" style="margin:0 0 14px">${proSignIn
+          ? "We'll sign you in with the contact email above."
+          : "This is what puts you on the map. Clients on any device will find you, and you can sign in anywhere to check your bookings."}</p>
+        <div><label for="f10">Password</label><input id="f10" type="password" autocomplete="${proSignIn?"current-password":"new-password"}" placeholder="${proSignIn?"Your password":"At least 6 characters"}"></div>
+        <p class="note" style="margin-top:10px">${proSignIn?"New here?":"Been here before?"}
+          <button type="button" class="linky" onclick="proHaveAccount(${proSignIn?"false":"true"})">${proSignIn?"Create an account instead":"I already have an account"}</button></p>
+      </div>`;
+  }
 }
+let proSignIn=false;
+function proHaveAccount(on){ proSignIn=!!on; buildSignup(); }
 function val(id){const e=document.getElementById(id);return e?e.value.trim():"";}
 function flag(id,on){
   const e=document.getElementById(id); if(!e) return;
@@ -1865,7 +1881,7 @@ function placeFor(cityText,zipText){
 
 let myListing=null;          /* the profile this pro just registered */
 
-function submitPro(){
+async function submitPro(){
   const noteEl=document.getElementById("su-note");
   const nameMissing=!val("f1"), mailMissing=!val("f6");
   const cityText=val("f4"), zipText=val("f5");
@@ -1886,8 +1902,32 @@ function submitPro(){
       if(first) first.focus();
       return;
     }
-    noteEl.textContent="Nothing is charged and no account is created in this version.";
+    noteEl.textContent="Nothing is charged.";
     noteEl.style.color="";
+  }
+
+  /* a listing has to belong to an account, or no other device could ever see it */
+  if(!(session&&session.access_token)){
+    const pw=val("f10"), mail=val("f6");
+    const btn=document.getElementById("su-go");
+    const fail=(t,id)=>{ if(noteEl){ noteEl.textContent=t; noteEl.style.color="#fca5a5"; }
+                         flag(id,true); const e=document.getElementById(id); if(e) e.focus(); };
+    if(!pw){ fail(proSignIn?"Please enter your password.":"Please choose a password so you can sign back in later.","f10"); return; }
+    if(!proSignIn&&pw.length<6){ fail("Please use a password of at least 6 characters.","f10"); return; }
+    flag("f10",false);
+    if(btn){ btn.disabled=true; btn.textContent=proSignIn?"Signing in\u2026":"Creating your account\u2026"; }
+    const res = proSignIn ? await sbSignIn(mail,pw) : await sbSignUp(mail,pw);
+    if(btn){ btn.disabled=false; btn.textContent="Create my profile"; }
+    if(!res.ok&&!res.offline){ fail(res.msg||"We couldn't set that account up.","f10"); return; }
+    if(res.ok){
+      account={name:val("f1"), email:mail, uid:(session&&session.uid)||null};
+      const nav=document.getElementById("nav-account"); if(nav) nav.style.display="";
+      pushProfile();
+    }
+    if(res.offline&&noteEl){
+      noteEl.textContent="We couldn't reach the server, so this profile is saved on this device only for now.";
+      noteEl.style.color="";
+    }
   }
 
   proName=val("f1");
@@ -1923,7 +1963,21 @@ function submitPro(){
   entry.chairs=CHAIRS;
   renderPro();
   save();                       /* the profile has to outlive a refresh */
-  pushListing().then(r=>{ if(r&&r.ok){ loadBusy(); } });
+  const liveNote=document.getElementById("d-pub");
+  if(liveNote){ liveNote.textContent="Publishing your profile\u2026"; liveNote.style.color=""; }
+  pushListing().then(r=>{
+    if(!liveNote) return;
+    if(r&&r.ok){
+      liveNote.textContent="Your profile is live. Anyone searching near "+(myListing.city||"your address")+" can find and book you, on any device.";
+      loadBusy();
+    }else if(r&&r.offline){
+      liveNote.textContent="Saved on this device. We couldn't reach the server, so clients can't see this profile yet \u2014 it will publish next time you open the app online.";
+      liveNote.style.color="#fbbf24";
+    }else{
+      liveNote.textContent="Saved on this device only. Sign in to publish this profile so clients can find it.";
+      liveNote.style.color="#fbbf24";
+    }
+  });
 
   document.getElementById("d-who").textContent=
     `${proName} · ${typeLabel} · ${cityLabel}`;
@@ -2262,8 +2316,17 @@ function edAfter(){
 /* Kept in this browser only — there is no server behind this build. */
 const STORE="bonkers.v1";
 let loading=false;
+let pushTimer=null;
+/* a schedule change has to reach the server too, or a client on another
+   device would still be offered a slot the barber just closed */
+function schedulePush(){
+  if(!(session&&session.access_token)||!myListing) return;
+  clearTimeout(pushTimer);
+  pushTimer=setTimeout(()=>{ pushListing(); }, 900);
+}
 function save(){
   if(loading) return;
+  schedulePush();
   try{
     localStorage.setItem(STORE, JSON.stringify({
       account:account, photo:photo, favs:FAVS,
