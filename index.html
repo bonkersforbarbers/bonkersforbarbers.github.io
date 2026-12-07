@@ -1201,6 +1201,7 @@ function mergeListings(rows){
     BARBERS.push(b);
   });
   if(mineRow){
+    if(account&&account!=="guest"&&!account.name) account.name=mineRow.n;
     /* the server copy wins over anything this device had saved */
     for(let i=BARBERS.length-1;i>=0;i--)
       if(BARBERS[i].mine&&!BARBERS[i].srv) BARBERS.splice(i,1);
@@ -1252,6 +1253,17 @@ function rowToResv(x){
 }
 async function pullMine(){
   if(!session||!session.uid) return;
+  /* who this account belongs to, so a device that has only the saved
+     sign-in still shows a name instead of a blank account page */
+  const pr=await api("/rest/v1/profiles?select=name,role&id=eq."+session.uid);
+  if(pr.ok&&Array.isArray(pr.data)&&pr.data[0]){
+    const nm=pr.data[0].name||"";
+    if(!account||account==="guest") account={name:nm,email:session.email||"",uid:session.uid};
+    else { account.email=account.email||session.email||""; if(!account.name) account.name=nm; account.uid=session.uid; }
+    if(pr.data[0].role) role=pr.data[0].role;
+  }else if(!account||account==="guest"){
+    account={name:"",email:session.email||"",uid:session.uid};
+  }
   const r=await api("/rest/v1/reservations?select=*");
   if(r.ok&&Array.isArray(r.data)){
     const keep=RESERVATIONS.filter(x=>!x.sid);        /* made while offline */
@@ -3121,8 +3133,13 @@ drawMap();
 load();
 (function(){                       /* still signed in from last time? */
   try{ const raw=localStorage.getItem(SESSKEY); if(raw) session=JSON.parse(raw); }catch(e){}
-  if(session&&!account) account={name:"",email:session.email||""};
-  syncAll();
+  if(session&&!account) account={name:"",email:session.email||"",uid:session.uid};
+  syncAll().then(()=>{
+    if(account&&account.name){
+      const nav=document.getElementById("nav-account"); if(nav) nav.style.display="";
+      renderAccount();
+    }
+  });
 })();
 (function(){
   const u=new URLSearchParams(location.search);
