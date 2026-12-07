@@ -120,6 +120,16 @@ h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
 .card{position:relative}
 .card.boosted{border-color:rgba(147,180,255,.5);box-shadow:0 0 0 1px rgba(59,130,246,.22),0 10px 30px rgba(0,0,0,.4)}
 .card.boosted .thumb{background:linear-gradient(135deg,#1b2f66,#101d44)}
+.fav{position:absolute;top:10px;left:10px;z-index:3;width:32px;height:32px;border-radius:50%;
+  border:1px solid var(--line);background:rgba(7,12,28,.82);color:#7f90bd;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .14s;backdrop-filter:blur(4px)}
+.fav svg{fill:none;stroke:currentColor;stroke-width:1.9}
+.fav:hover{color:#ff8da1;border-color:rgba(255,141,161,.5);transform:translateY(-2px)}
+.fav.on{color:#ff6b85;border-color:rgba(255,107,133,.6)}
+.fav.on svg{fill:currentColor;stroke:currentColor}
+.sharebox{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.sharebox input{flex:1;min-width:200px;background:#0a1226;border:1px solid var(--line);color:var(--mut);
+  font:inherit;font-size:13.5px;padding:11px 13px;border-radius:10px}
 .mbadge{position:absolute;top:10px;right:10px;z-index:2;font-size:10.5px;font-weight:800;letter-spacing:.05em;
   text-transform:uppercase;background:#059669;color:#fff;padding:4px 9px;border-radius:999px;
   box-shadow:0 3px 10px rgba(0,0,0,.45)}
@@ -182,6 +192,19 @@ input:focus,select:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,
 .badge{position:absolute;top:-10px;right:16px;font-size:11px;font-weight:800;letter-spacing:.05em;
   text-transform:uppercase;background:var(--blue);color:#fff;padding:4px 10px;border-radius:999px}
 @media(max-width:720px){.plans{grid-template-columns:1fr}}
+.resv{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+  display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.resv+.resv{margin-top:10px}
+.resv.cancelled{opacity:.62}
+.resv .when{font-weight:700;font-size:15.5px}
+.resv .sub{color:var(--mut);font-size:13.5px;margin-top:3px}
+.resv .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.rep{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#9dd9b8;
+  background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.34);padding:3px 9px;border-radius:999px}
+.canc{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fca5a5;
+  background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.32);padding:3px 9px;border-radius:999px}
+.empt{color:var(--mut);font-size:14.5px;padding:14px 2px}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
 /* ---------- checkout ---------- */
 .order{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:left}
 .orow{display:flex;justify-content:space-between;gap:14px;padding:11px 0;font-size:15px}
@@ -223,6 +246,19 @@ input:focus,select:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,
 .day.sel{background:var(--blue);border-color:#93b4ff;color:#fff;font-weight:700}
 .day small{font-size:9px;color:var(--mut2);line-height:1}
 .day.sel small{color:#cfe0ff}
+.dchip{padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:#0b1430;
+  color:var(--mut);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+  transition:background .13s,border-color .13s,color .13s,transform .13s}
+.dchip:hover{transform:translateY(-2px);border-color:var(--blue3)}
+.dchip.on{background:var(--blue);border-color:#93b4ff;color:#fff}
+.slot.free{border-style:solid;border-color:var(--line);color:var(--txt);cursor:pointer;text-decoration:none;
+  background:#0b1430;transition:background .13s,border-color .13s,transform .13s}
+.slot.free:hover{background:var(--blue);border-color:#93b4ff;color:#fff;transform:translateY(-2px)}
+.slot.free.on{background:var(--blue);border-color:#93b4ff;color:#fff}
+.slot.booked{border-style:solid;border-color:rgba(255,255,255,.08);color:#4e5f8c;text-decoration:none;
+  background:rgba(255,255,255,.03)}
+.day.has{background:#13224a}
+.day .free{font-size:9px;color:#7fd1a6;line-height:1}
 .slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .slot{padding:9px 13px;border-radius:9px;border:1px dashed var(--line);background:transparent;
   color:#4e5f8c;font:inherit;font-size:13.5px;cursor:not-allowed;text-decoration:line-through}
@@ -273,6 +309,7 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
       <button id="nav-clients" onclick="go('clients')">For Clients</button>
       <button id="nav-pros" onclick="go('pros')">For Pros</button>
       <button id="nav-partners" onclick="go('partners')">Partners</button>
+      <button id="nav-account" onclick="openAccount()" style="display:none">My account</button>
     </nav>
   </div>
 </header>
@@ -336,7 +373,10 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
         <h2>Your dashboard</h2>
         <p class="count" id="d-who"></p>
       </div>
-      <span class="pill" id="d-plan">Free profile</span>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="pill" id="d-plan">Free profile</span>
+        <button class="btn sm ghost" onclick="newProProfile()">Register another profile</button>
+      </div>
     </div>
     <div class="cols" style="margin-top:24px">
       <div class="panel">
@@ -346,9 +386,45 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
       <div class="panel">
         <h3>Message centre</h3>
         <p class="muted" style="margin-top:10px" id="d-msgs">No new messages.</p>
+        <div id="d-inbox" style="margin-top:10px"></div>
       </div>
     </div>
     <div class="panel" style="margin-top:20px" id="d-live"></div>
+
+    <div class="panel" style="margin-top:20px">
+      <h3>Share your profile</h3>
+      <p class="muted" style="margin-top:9px">Put this link in your Instagram bio. It opens your booking page straight away.</p>
+      <div class="sharebox">
+        <input id="sh-url" readonly onclick="this.select()">
+        <button class="btn sm" onclick="copyShare()">Copy link</button>
+      </div>
+      <p class="note" id="sh-note"></p>
+    </div>
+
+    <div class="panel" style="margin-top:20px" id="d-sched">
+      <h3>Your schedule</h3>
+      <p class="muted" style="margin-top:9px">Clients can only book the hours you open here.</p>
+      <div style="margin-top:16px">
+        <label>Days you work</label>
+        <div class="slots" id="sc-days" style="margin-top:8px"></div>
+      </div>
+      <div class="two" style="margin-top:16px">
+        <div><label for="sc-start">Start</label><select id="sc-start"></select></div>
+        <div><label for="sc-end">Finish</label><select id="sc-end"></select></div>
+      </div>
+      <div class="two" style="margin-top:16px">
+        <div><label for="sc-slot">Appointment length</label><select id="sc-slot">
+          <option value="30">30 minutes</option><option value="45">45 minutes</option>
+          <option value="60">60 minutes</option></select></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn sm" style="width:100%" onclick="saveSchedule()">Save schedule</button></div>
+      </div>
+      <p class="note" id="sc-note"></p>
+    </div>
+
+    <div class="panel" style="margin-top:20px">
+      <h3>Appointments</h3>
+      <div id="d-appts2" style="margin-top:12px"></div>
+    </div>
     <div class="boost" style="margin-top:20px" id="d-boost"></div>
     <div class="panel" style="margin-top:20px">
       <h3>Your profile</h3>
@@ -360,6 +436,44 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
 
 
 
+
+
+<!-- ============ CLIENT ACCOUNT CENTRE ============ -->
+<section id="s-account" class="screen">
+  <div class="wrap" style="padding-top:40px;max-width:860px">
+    <div class="bookhead">
+      <div class="avatar" id="ac-av" style="width:64px;height:64px;font-size:20px;overflow:hidden"></div>
+      <div>
+        <h2 id="ac-name">Your account</h2>
+        <p class="count" id="ac-email"></p>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sm ghost" onclick="document.getElementById('ac-file').click()">Change photo</button>
+        <button class="btn sm ghost" id="ac-clear" style="display:none" onclick="clearPhoto()">Remove</button>
+      </div>
+      <input id="ac-file" type="file" accept="image/*" style="display:none" onchange="setPhoto(event)">
+    </div>
+    <p class="note" id="ac-photonote">Your photo stays in this browser. Nothing is uploaded anywhere.</p>
+
+    <div class="sec" style="padding-top:26px">
+      <h3>Favourites</h3>
+      <div id="ac-favs" style="margin-top:12px"></div>
+    </div>
+    <div class="sec" style="padding-top:26px">
+      <h3>Upcoming reservations</h3>
+      <div id="ac-upcoming" style="margin-top:12px"></div>
+    </div>
+    <div class="sec" style="padding-top:26px">
+      <h3>Past and cancelled</h3>
+      <div id="ac-past" style="margin-top:12px"></div>
+    </div>
+    <div class="sec" style="padding-top:26px">
+      <h3>Messages you've sent</h3>
+      <div id="ac-msgs" style="margin-top:12px"></div>
+    </div>
+    <div style="height:40px"></div>
+  </div>
+</section>
 
 <!-- ============ BOOST CHECKOUT ============ -->
 <section id="s-pay" class="screen">
@@ -450,7 +564,32 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
         <h3 id="bk-dayhead">Pick a date</h3>
         <p class="muted" id="bk-daysub" style="margin-top:9px">Choose a day to see their hours.</p>
         <div class="slots" id="bk-slots"></div>
-        <div class="stack" style="margin-top:20px;align-items:stretch">
+        <div id="bk-confirm" style="display:none;margin-top:18px">
+          <div class="order">
+            <div class="orow"><span class="muted">With</span><span id="cf-who"></span></div>
+            <div class="orow"><span class="muted">When</span><span id="cf-when"></span></div>
+            <div class="orow"><span class="muted">From</span><span id="cf-price"></span></div>
+          </div>
+          <div class="fields" style="margin-top:14px">
+            <div class="two">
+              <div><label for="cf-name">Your name</label><input id="cf-name" type="text" placeholder="e.g. Professor Hicks"></div>
+              <div><label for="cf-email">Email</label><input id="cf-email" type="email" placeholder="you@example.com"></div>
+            </div>
+            <div><label for="cf-repeat">Auto-renew this appointment</label>
+              <select id="cf-repeat">
+                <option value="none">Don't repeat &mdash; one-off</option>
+                <option value="2">Every 2 weeks, same day and time</option>
+                <option value="3">Every 3 weeks, same day and time</option>
+                <option value="4">Every 4 weeks, same day and time</option>
+              </select></div>
+          </div>
+          <div class="stack" style="margin-top:16px;align-items:stretch">
+            <button class="btn" onclick="confirmBooking()">Confirm booking</button>
+            <button class="btn ghost" onclick="cancelPick()">Pick a different time</button>
+          </div>
+          <p class="note" id="cf-note">Auto-renew holds the same slot each cycle. You can cancel any one of them.</p>
+        </div>
+        <div class="stack" style="margin-top:20px;align-items:stretch" id="bk-actions">
           <button class="btn" onclick="openMsgFor(bkIndex)">Message them instead</button>
           <button class="btn ghost" id="bk-join" style="display:none" onclick="go('accountform')">Create an account to get notified</button>
         </div>
@@ -878,18 +1017,19 @@ let boost=null;         /* true | false */
 let role=null;          /* barber | stylist | shop | salon */
 let proName="";
 
-const SCREENS=["home","results","signup","dash","pay","book","msg","ads","partners"];
+const SCREENS=["home","results","signup","dash","pay","book","msg","account","ads","partners"];
 function showScreen(id){
   SCREENS.forEach(s=>document.getElementById("s-"+s).classList.toggle("on",s===id));
   window.scrollTo(0,0);
 }
-function navOn(k){["home","clients","pros","partners"].forEach(n=>
+function navOn(k){["home","clients","pros","partners","account"].forEach(n=>
   document.getElementById("nav-"+n).classList.toggle("on",n===k));}
 
 /* ============ QUIZ (changes in place) ============ */
 function go(where){
+  if(where==="pros"&&myListing){ renderPro(); showScreen("dash"); navOn("pros"); return; }
   if(where==="results"){showScreen("results");navOn("clients");return;}
-  if(where==="dash"){showScreen("dash");navOn("pros");return;}
+  if(where==="dash"){renderPro();showScreen("dash");navOn("pros");return;}
   if(where==="signup"){showScreen("signup");navOn("pros");return;}
   if(where==="ads"){resetAd();showScreen("ads");navOn("partners");return;}
   if(where==="partners"){showScreen("partners");navOn("partners");return;}
@@ -1061,8 +1201,8 @@ function render(step){
     return;
   }
 }
-function setNeed(v){need=v;go('account');}
-function setGuest(){account="guest";go('loc');}
+function setNeed(v){need=v;go((account&&account.name)?'loc':'account');}
+function setGuest(){ if(!(account&&account.name)) account="guest"; go('loc'); }
 function submitAccount(){
   const note=document.getElementById("c-note");
   const noName=!val("c1"), noMail=!val("c2");
@@ -1075,6 +1215,7 @@ function submitAccount(){
     return;
   }
   account={name:val("c1"),email:val("c2")};
+  const nav=document.getElementById("nav-account"); if(nav) nav.style.display="";
   go('loc');
 }
 function whoLabel(){
@@ -1225,6 +1366,7 @@ function renderResults(){
     L.innerHTML='<div class="grid">'+shown.map((b,i)=>`
       <article class="card ${i===selected?'sel':''}${b.mine?' minecard':b.bo?' boosted':''}" id="card${i}">
         ${b.mine?'<span class="mbadge">Your listing</span>':b.bo?'<span class="bbadge">Boosted</span>':''}
+        <button class="fav ${b.mine?'':''}" data-fav="${esc(b.n)}" aria-pressed="false" title="Save to favourites" onclick="event.stopPropagation();toggleFav('${esc(b.n).replace(/'/g,"\\'")}')"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 20.3 4.6 13a4.6 4.6 0 1 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 1 1 19.4 13z"/></svg></button>
         <div class="thumb"><span>${esc(b.i)}</span></div>
         <div class="cbody">
           <h3>${esc(b.n)}</h3>
@@ -1273,6 +1415,7 @@ function nearestTo(){
   L.innerHTML='<div class="grid">'+list.map((b,i)=>`
       <article class="card${b.mine?' minecard':b.bo?' boosted':''}" id="card${i}">
         ${b.mine?'<span class="mbadge">Your listing</span>':b.bo?'<span class="bbadge">Boosted</span>':''}
+        <button class="fav ${b.mine?'':''}" data-fav="${esc(b.n)}" aria-pressed="false" title="Save to favourites" onclick="event.stopPropagation();toggleFav('${esc(b.n).replace(/'/g,"\\'")}')"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 20.3 4.6 13a4.6 4.6 0 1 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 1 1 19.4 13z"/></svg></button>
         <div class="thumb"><span>${esc(b.i)}</span></div>
         <div class="cbody">
           <h3>${esc(b.n)}</h3>
@@ -1414,6 +1557,8 @@ function submitPro(){
   const at=myListing?BARBERS.indexOf(myListing):-1;
   if(at>=0) BARBERS.splice(at,1,entry); else BARBERS.push(entry);
   myListing=entry;
+  if(!AVAIL) AVAIL=defaultAvail(kind);
+  buildSchedule(); renderPro();
 
   document.getElementById("d-who").textContent=
     `${proName} · ${typeLabel} · ${cityLabel}`;
@@ -1428,6 +1573,7 @@ function submitPro(){
     <div class="rowline"><span class="muted">Contact</span><span>${esc(email)}</span></div>
     <div class="rowline"><span class="muted">Listing</span><span class="pill">Live in ${esc(cityLabel)}</span></div>`;
   document.getElementById("d-boost").innerHTML=boostCard();
+  renderPro();
   const lv=document.getElementById("d-live");
   if(lv) lv.innerHTML=
     `<h3>You're on the map</h3>
@@ -1473,6 +1619,290 @@ function toggleBoost(){
 
 
 
+
+
+/* ============ PRO: SCHEDULE, APPOINTMENTS, MESSAGING ============ */
+const DOWSHORT=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+function buildSchedule(){
+  if(!AVAIL) return;
+  document.getElementById("sc-days").innerHTML=
+    DOWSHORT.map((d,i)=>`<button class="dchip ${AVAIL.days.includes(i)?"on":""}"
+       onclick="toggleDay(${i})" data-d="${i}">${d}</button>`).join("");
+  const mk=(id,val)=>{
+    const sel=document.getElementById(id); sel.innerHTML="";
+    for(let hh=6;hh<=22;hh++){
+      const o=document.createElement("option");
+      o.value=hh; o.textContent=slotLabel(hh*60);
+      if(hh===val) o.selected=true;
+      sel.appendChild(o);
+    }
+  };
+  mk("sc-start",AVAIL.start); mk("sc-end",AVAIL.end);
+  document.getElementById("sc-slot").value=String(AVAIL.slot);
+  const n=document.getElementById("sc-note");
+  n.textContent=scheduleSummary(); n.style.color="";
+}
+function scheduleSummary(){
+  if(!AVAIL||!AVAIL.days.length) return "You're closed every day, so nobody can book you.";
+  const days=AVAIL.days.slice().sort().map(i=>DOWSHORT[i]).join(", ");
+  const per=Math.max(0,Math.round((AVAIL.end-AVAIL.start)*60/AVAIL.slot));
+  return `Open ${days}, ${slotLabel(AVAIL.start*60)} to ${slotLabel(AVAIL.end*60)} — ${per} slots a day.`;
+}
+function toggleDay(i){
+  if(!AVAIL) return;
+  AVAIL.days = AVAIL.days.includes(i) ? AVAIL.days.filter(x=>x!==i) : AVAIL.days.concat(i);
+  buildSchedule();
+}
+function saveSchedule(){
+  if(!AVAIL) return;
+  const s=Number(document.getElementById("sc-start").value),
+        e=Number(document.getElementById("sc-end").value),
+        sl=Number(document.getElementById("sc-slot").value);
+  const n=document.getElementById("sc-note");
+  if(e<=s){ n.textContent="Your finish time has to be after your start time."; n.style.color="#fca5a5"; return; }
+  if(!AVAIL.days.length){ n.textContent="Pick at least one day, or clients can't book you."; n.style.color="#fca5a5"; return; }
+  AVAIL.start=s; AVAIL.end=e; AVAIL.slot=sl;
+  n.textContent="Saved. "+scheduleSummary(); n.style.color="";
+  renderPro();
+}
+function newProProfile(){
+  showScreen("home"); navOn("pros"); render("pros");
+}
+function renderPro(){
+  const sh=document.getElementById("sh-url");
+  if(sh&&myListing) sh.value=shareUrl(myListing.n);
+  const today=midnight(new Date());
+  const all=myAppointments();
+  const up=all.filter(r=>r.status==="booked"&&fromIso(r.date)>=today);
+  const rest=all.filter(r=>r.status!=="booked"||fromIso(r.date)<today);
+  const a=document.getElementById("d-appts");
+  if(a) a.textContent = up.length
+    ? `${up.length} upcoming appointment${up.length>1?"s":""}.`
+    : "No upcoming appointments.";
+  const box=document.getElementById("d-appts2");
+  if(box) box.innerHTML = all.length
+    ? up.map(r=>resvCard(r,"pro")).join("") + rest.map(r=>resvCard(r,"pro")).join("")
+    : `<p class="empt">Nobody has booked you yet. Open some hours above and you'll show as bookable.</p>`;
+  const inbox=MESSAGES.filter(m=>myListing&&m.to===myListing.n);
+  const dm=document.getElementById("d-msgs");
+  if(dm) dm.textContent = inbox.length
+    ? `${inbox.length} message${inbox.length>1?"s":""}.` : "No new messages.";
+  const ib=document.getElementById("d-inbox");
+  if(ib) ib.innerHTML = inbox.map(m=>
+    `<div class="bubble" style="margin-top:8px">${esc(m.body)}</div>`).join("");
+  const n=document.getElementById("sc-note");
+  if(n&&!n.style.color) n.textContent=scheduleSummary();
+}
+/* barber messages a client back */
+function msgClient(id){
+  const r=RESERVATIONS.find(x=>x.id===id); if(!r) return;
+  proMsgTo=r;
+  document.getElementById("ms-av").textContent=initialsOf(r.who);
+  document.getElementById("ms-name").textContent="Message "+r.who;
+  document.getElementById("ms-meta").textContent=`${longDate(fromIso(r.date))} at ${r.time} · ${r.email}`;
+  const t=document.getElementById("ms-text"); t.value=""; t.style.borderColor=""; t.style.boxShadow="";
+  const n=document.getElementById("ms-note");
+  n.textContent="Preview build — nothing is delivered."; n.style.color="";
+  document.getElementById("ms-form").style.display="";
+  document.getElementById("ms-done").style.display="none";
+  msIndex=-1;
+  showScreen("msg"); navOn("pros");
+  setTimeout(()=>t.focus(),40);
+}
+let proMsgTo=null;
+
+
+/* ============ FAVOURITES ============ */
+let FAVS=[];                       /* barber names the client starred */
+const isFav=n=>FAVS.includes(n);
+function toggleFav(name){
+  FAVS = isFav(name) ? FAVS.filter(x=>x!==name) : FAVS.concat(name);
+  document.querySelectorAll(`[data-fav="${cssEsc(name)}"]`).forEach(el=>{
+    el.classList.toggle("on",isFav(name));
+    el.setAttribute("aria-pressed",isFav(name)?"true":"false");
+    el.title=isFav(name)?"Remove from favourites":"Save to favourites";
+  });
+  const nav=document.getElementById("nav-account");
+  if(nav&&FAVS.length) nav.style.display="";
+  renderFavs();           /* works for guests too, who have no account record */
+  renderAccount();
+}
+function cssEsc(s){return String(s).replace(/"/g,'\\"');}
+function favBarbers(){
+  return FAVS.map(n=>BARBERS.find(b=>b.n===n)).filter(Boolean);
+}
+
+/* ============ SHAREABLE PROFILE LINKS ============ */
+function slugOf(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
+function shareUrl(n){
+  return location.origin+location.pathname+"?b="+encodeURIComponent(slugOf(n));
+}
+/* open straight onto a barber's booking page, e.g. from an Instagram bio */
+function openBySlug(slug){
+  const b=BARBERS.find(x=>slugOf(x.n)===slug);
+  if(!b) return false;
+  need="all";
+  here=[b.lat,b.lng]; hereName=b.city||b.a;
+  let list=BARBERS.map(x=>Object.assign({},x,{d:miles(here[0],here[1],x.lat,x.lng)}))
+                  .filter(x=>x.d<=100);
+  list.sort((p,q)=>(q.bo?1:0)-(p.bo?1:0)||p.d-q.d);
+  shown=list; selected=-1; fitView(); renderResults();
+  const i=shown.findIndex(x=>x.n===b.n);
+  if(i<0) return false;
+  openBook(i);
+  return true;
+}
+function copyShare(){
+  const n=myListing&&myListing.n; if(!n) return;
+  const url=shareUrl(n), note=document.getElementById("sh-note");
+  const done=()=>{ note.textContent="Link copied. Paste it in your Instagram bio."; note.style.color=""; };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(done).catch(()=>{
+      note.textContent="Couldn't copy automatically — select the link above and copy it.";
+      note.style.color="#fca5a5";
+    });
+  }else{
+    const f=document.getElementById("sh-url"); f.select(); f.setSelectionRange(0,99999);
+    note.textContent="Select the link above and copy it."; note.style.color="";
+  }
+}
+
+/* ============ CLIENT ACCOUNT CENTRE ============ */
+let photo=null;             /* data URL, kept in this browser only */
+
+function openAccount(justBooked){
+  if(!account||!account.name){
+    if(FAVS.length){                       /* let guests reach their favourites */
+      account=account||"guest";
+      renderFavs();
+      document.getElementById("ac-name").textContent="Your favourites";
+      document.getElementById("ac-email").textContent="Sign up to book and track reservations.";
+      document.getElementById("ac-av").textContent="\u2665";
+      ["ac-upcoming","ac-past","ac-msgs"].forEach(id=>{
+        const e=document.getElementById(id);
+        if(e) e.innerHTML='<p class="empt">Create an account to track these.</p>';
+      });
+      showScreen("account"); navOn("account"); return;
+    }
+    go('accountform'); return;
+  }
+  renderAccount();
+  showScreen("account"); navOn("account");
+  if(justBooked) window.scrollTo(0,0);
+}
+function setPhoto(ev){
+  const f=ev.target.files&&ev.target.files[0];
+  if(!f) return;
+  const note=document.getElementById("ac-photonote");
+  if(!/^image\//.test(f.type)){ note.textContent="That file isn't an image."; note.style.color="#fca5a5"; return; }
+  if(f.size>4*1024*1024){ note.textContent="That image is over 4 MB. Try a smaller one."; note.style.color="#fca5a5"; return; }
+  const r=new FileReader();
+  r.onload=()=>{ photo=r.result; note.textContent="Your photo stays in this browser. Nothing is uploaded anywhere."; note.style.color=""; renderAccount(); };
+  r.onerror=()=>{ note.textContent="That image couldn't be read."; note.style.color="#fca5a5"; };
+  r.readAsDataURL(f);
+  ev.target.value="";
+}
+function clearPhoto(){ photo=null; renderAccount(); }
+
+function resvCard(r,side){
+  const d=fromIso(r.date);
+  const cancelled=r.status!=="booked";
+  const rep=r.repeat&&r.repeat!=="none";
+  const nxt=rep&&!cancelled ? nextDates(r,3).slice(1).map(x=>longDate(x)).join(", ") : "";
+  const whoLine = side==="pro"
+    ? `${esc(r.who)} &middot; ${esc(r.email)}`
+    : `${esc(r.bn)} &middot; ${esc(r.ba)}`;
+  return `<div class="resv ${cancelled?"cancelled":""}">
+    <div style="min-width:200px">
+      <div class="when">${longDate(d)} at ${esc(r.time)}</div>
+      <div class="sub">${whoLine}</div>
+      <div class="sub">From $${r.price}${rep?" &middot; "+esc(REPEATS[r.repeat]):""}</div>
+      ${rep&&!cancelled?`<div class="sub">Next after this: ${esc(nxt)}</div>`:""}
+    </div>
+    <div class="acts">
+      ${cancelled?'<span class="canc">Cancelled</span>'
+        :`${rep?'<span class="rep">Auto-renew on</span>':''}
+          <button class="btn sm ghost" onclick="cancelResv(${r.id},'${side}')">Cancel</button>
+          ${rep?`<button class="btn sm ghost" onclick="stopRepeat(${r.id},'${side}')">Stop renewing</button>`:''}
+          ${side==="pro"?`<button class="btn sm" onclick="msgClient(${r.id})">Message client</button>`:''}`}
+    </div>
+  </div>`;
+}
+function renderAccount(){
+  if(!account||!account.name) return;
+  const av=document.getElementById("ac-av");
+  av.innerHTML = photo ? `<img src="${photo}" alt="">` : esc(initialsOf(account.name));
+  document.getElementById("ac-clear").style.display = photo ? "" : "none";
+  document.getElementById("ac-name").textContent=account.name;
+  document.getElementById("ac-email").textContent=account.email||"";
+  const all=myReservations();
+  const today=midnight(new Date());
+  const up=all.filter(r=>r.status==="booked"&&fromIso(r.date)>=today);
+  const past=all.filter(r=>r.status!=="booked"||fromIso(r.date)<today);
+  document.getElementById("ac-upcoming").innerHTML =
+    up.length ? up.map(r=>resvCard(r,"client")).join("")
+              : `<p class="empt">No upcoming reservations. Find a barber and pick a time.</p>`;
+  document.getElementById("ac-past").innerHTML =
+    past.length ? past.map(r=>resvCard(r,"client")).join("")
+                : `<p class="empt">Nothing here yet.</p>`;
+  const mine=MESSAGES.filter(m=>m.from===(account.email||""));
+  document.getElementById("ac-msgs").innerHTML =
+    mine.length ? mine.map(m=>`<div class="resv"><div style="min-width:200px">
+        <div class="when">To ${esc(m.to)}</div>
+        <div class="sub">${esc(m.body)}</div></div></div>`).join("")
+                : `<p class="empt">No messages sent.</p>`;
+  renderFavs();
+  const nav=document.getElementById("nav-account");
+  if(nav) nav.style.display="";
+}
+
+function renderFavs(){
+  const box=document.getElementById("ac-favs"); if(!box) return;
+  const list=favBarbers();
+  box.innerHTML = list.length ? `<div class="grid">`+list.map(b=>`
+      <article class="card${b.mine?' minecard':b.bo?' boosted':''}">
+        <button class="fav on" data-fav="${esc(b.n)}" aria-pressed="true" title="Remove from favourites"
+          onclick="toggleFav('${esc(b.n).replace(/'/g,"\\'")}')"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 20.3 4.6 13a4.6 4.6 0 1 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 1 1 19.4 13z"/></svg></button>
+        <div class="thumb"><span>${esc(b.i)}</span></div>
+        <div class="cbody">
+          <h3>${esc(b.n)}</h3>
+          <p class="addr">${esc(b.a)}</p>
+          <div class="tags"><span class="tag ty">${esc(TYPE[b.t])}</span>${b.s.map(s=>`<span class="tag">${esc(s)}</span>`).join("")}</div>
+          <div class="meta"><span class="price">From $${b.p}</span></div>
+          <div class="cbtns">
+            <button class="btn sm" onclick="bookByName('${esc(b.n).replace(/'/g,"\\'")}')">Book</button>
+            <button class="btn sm ghost" onclick="msgByName('${esc(b.n).replace(/'/g,"\\'")}')">Message</button>
+          </div>
+        </div>
+      </article>`).join("")+`</div>`
+    : `<p class="empt">No favourites yet. Tap the heart on any barber to save them here.</p>`;
+}
+/* favourites live outside a search, so put the barber into view first */
+function focusBarber(name){
+  const b=BARBERS.find(x=>x.n===name); if(!b) return -1;
+  need="all"; here=[b.lat,b.lng]; hereName=b.city||b.a;
+  let list=BARBERS.map(x=>Object.assign({},x,{d:miles(here[0],here[1],x.lat,x.lng)}))
+                  .filter(x=>x.d<=100);
+  list.sort((p,q)=>(q.bo?1:0)-(p.bo?1:0)||p.d-q.d);
+  shown=list; selected=-1; fitView(); renderResults();
+  return shown.findIndex(x=>x.n===name);
+}
+function bookByName(n){ const i=focusBarber(n); if(i>=0) openBook(i); }
+function msgByName(n){ const i=focusBarber(n); if(i>=0) openMsgFor(i); }
+
+function cancelResv(id,side){
+  const r=RESERVATIONS.find(x=>x.id===id); if(!r) return;
+  r.status="cancelled";
+  if(side==="pro") renderPro(); else renderAccount();
+  if(bkIndex>=0&&bkPick) pickDay(bkPick.getDate());
+}
+function stopRepeat(id,side){
+  const r=RESERVATIONS.find(x=>x.id===id); if(!r) return;
+  r.repeat="none";
+  if(side==="pro") renderPro(); else renderAccount();
+}
+
 /* ============ BOOST CHECKOUT ============ */
 let payReturn="role";
 function openPay(back){
@@ -1498,6 +1928,89 @@ function payBoost(){
   window.scrollTo(0,0);
 }
 
+
+/* ============ AVAILABILITY & RESERVATIONS ============ */
+/* A listing is only bookable once its owner opens a calendar. Seeded preview
+   profiles have none, so they still honestly read "no openings". */
+let AVAIL=null;              /* {days:[0..6], start:hh, end:hh, slot:30} for the registered pro */
+let RESERVATIONS=[];         /* {id,who,email,bn,ba,bt,date,time,status,repeat} */
+let MESSAGES=[];             /* {id,from,to,body,at} */
+let seq=1;
+
+const REPEATS={none:"One-off",2:"Every 2 weeks",3:"Every 3 weeks",4:"Every 4 weeks"};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const fromIso=s=>{const[a,b,c]=s.split("-").map(Number);return new Date(a,b-1,c);};
+
+function defaultAvail(kind){
+  return {days:[1,2,3,4,5,6], start:kind==="stylist"?10:9, end:kind==="stylist"?19:18, slot:30};
+}
+/* only the pro who registered has a calendar in this build */
+function availFor(b){ return (b&&b.mine&&AVAIL) ? AVAIL : null; }
+
+function slotLabel(mins){
+  const hh=Math.floor(mins/60), mm=mins%60;
+  const ampm=hh<12?"am":"pm", h12=hh%12===0?12:hh%12;
+  return `${h12}:${String(mm).padStart(2,"0")} ${ampm}`;
+}
+/* every slot the barber works that day, open or not */
+function slotsFor(b,d){
+  const av=availFor(b);
+  if(!av) return null;
+  if(!av.days.includes(d.getDay())) return [];
+  const out=[];
+  for(let m=av.start*60;m<av.end*60;m+=av.slot) out.push(slotLabel(m));
+  return out;
+}
+/* hours a listing would normally keep, shown greyed when it has no calendar */
+function hoursFor(b,d){
+  const dow=d.getDay();
+  if(dow===0) return null;
+  const start=dow===6?9:(b.t==="stylist"?10:9);
+  const end  =dow===6?16:(b.t==="stylist"?19:18);
+  const out=[];
+  for(let m=start*60;m<end*60;m+=30) out.push(slotLabel(m));
+  return out;
+}
+function live(){ return RESERVATIONS.filter(r=>r.status==="booked"); }
+function takenOn(bn,dateIso){
+  return new Set(live().filter(r=>r.bn===bn&&r.date===dateIso).map(r=>r.time));
+}
+/* a repeating reservation also blocks the slots it will occupy later */
+function futureHolds(bn,dateIso,time){
+  return live().some(r=>r.bn===bn&&r.time===time&&r.repeat&&r.repeat!=="none"&&(()=>{
+    const start=fromIso(r.date), want=fromIso(dateIso);
+    if(want<=start) return false;
+    const weeks=Math.round((want-start)/(7*864e5));
+    return weeks>0 && weeks%Number(r.repeat)===0;
+  })());
+}
+function isOpen(b,d,time){
+  const s=slotsFor(b,d);
+  if(!s||!s.includes(time)) return false;
+  const key=iso(d);
+  if(takenOn(b.n,key).has(time)) return false;
+  return !futureHolds(b.n,key,time);
+}
+function myAppointments(){
+  if(!myListing) return [];
+  return RESERVATIONS.filter(r=>r.bn===myListing.n)
+    .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+}
+function myReservations(){
+  const who=(account&&account.email)||"";
+  return RESERVATIONS.filter(r=>r.email&&who&&r.email===who)
+    .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+}
+function nextDates(r,n){
+  const out=[fromIso(r.date)];
+  if(r.repeat&&r.repeat!=="none"){
+    for(let k=1;k<n;k++){
+      const d=new Date(out[0]); d.setDate(d.getDate()+7*Number(r.repeat)*k); out.push(d);
+    }
+  }
+  return out;
+}
+
 /* ============ BOOKING CALENDAR ============ */
 const DOW=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 const MONTHS=["January","February","March","April","May","June","July",
@@ -1511,21 +2024,6 @@ const sameDay=(a,b)=>a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.g
 const DOWFULL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const longDate=d=>`${DOWFULL[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 
-/* The hours a shop of this kind would normally run. Nothing here is bookable yet. */
-function hoursFor(b,d){
-  const dow=d.getDay();                      /* 0 Sun .. 6 Sat */
-  if(dow===0) return null;                   /* closed Sundays */
-  const start=dow===6?9:(b.t==="stylist"?10:9);
-  const end  =dow===6?16:(b.t==="stylist"?19:18);
-  const out=[];
-  for(let m=start*60;m<end*60;m+=30){
-    const hh=Math.floor(m/60), mm=m%60;
-    const ampm=hh<12?"am":"pm";
-    const h12=hh%12===0?12:hh%12;
-    out.push(`${h12}:${String(mm).padStart(2,"0")} ${ampm}`);
-  }
-  return out;
-}
 
 function openBook(i){
   const b=shown[i]; if(!b) return;
@@ -1535,14 +2033,17 @@ function openBook(i){
   document.getElementById("bk-av").textContent=b.i;
   document.getElementById("bk-name").textContent=b.n;
   document.getElementById("bk-meta").textContent=`${TYPE[b.t]} · ${b.a} · from $${b.p}`;
-  document.getElementById("bk-banner").textContent =
-    `${b.n} hasn't opened a calendar yet, so there are no openings to book. Real availability shows here once they're on the app. You can still send a message.`;
+  const hasCal=!!availFor(b);
+  document.getElementById("bk-banner").textContent = hasCal
+    ? `${b.n} set these hours. Pick a free slot to book it, and turn on auto-renew if you go regularly.`
+    : `${b.n} hasn't opened a calendar yet, so there are no openings to book. Real availability shows here once they're on the app. You can still send a message.`;
   document.getElementById("bk-window").textContent =
     `Bookings open up to ${BOOK_DAYS} days ahead.`;
   document.getElementById("bk-dow").innerHTML=DOW.map(d=>`<div class="dow">${d}</div>`).join("");
   document.getElementById("bk-dayhead").textContent="Pick a date";
   document.getElementById("bk-daysub").textContent="Choose a day to see their hours.";
   document.getElementById("bk-slots").innerHTML="";
+  cancelPick();
   drawCal();
   const join=document.getElementById("bk-join");
   if(join) join.style.display = (account&&account.name) ? "none" : "";
@@ -1564,8 +2065,13 @@ function drawCal(){
     const past=cur<today, far=cur>last;
     const off=past||far;
     const sel=sameDay(cur,bkPick);
-    g+=`<button class="day${off?" off":""}${sel?" sel":""}"${off?" disabled":""} onclick="pickDay(${d})">`
-      +`${d}${off?"":`<small>0 free</small>`}</button>`;
+    let freeN=0;
+    if(!off){
+      const s=slotsFor(b,cur);
+      if(s&&s.length) freeN=s.filter(t=>isOpen(b,cur,t)).length;
+    }
+    g+=`<button class="day${off?" off":""}${sel?" sel":""}${(!off&&freeN)?" has":""}"${off?" disabled":""} onclick="pickDay(${d})">`
+      +`${d}${off?"":`<small class="${freeN?"free":""}">${freeN} free</small>`}</button>`;
   }
   document.getElementById("bk-grid").innerHTML=g;
   const prev=document.getElementById("bk-prev"), next=document.getElementById("bk-next");
@@ -1581,27 +2087,100 @@ function shiftMonth(n){
 function pickDay(d){
   const b=shown[bkIndex]; if(!b) return;
   bkPick=new Date(bkMonth.getFullYear(),bkMonth.getMonth(),d);
+  bkSlot=null; cancelPick();
   drawCal();
-  const hrs=hoursFor(b,bkPick);
-  document.getElementById("bk-dayhead").textContent="No openings on "+longDate(bkPick);
-  if(!hrs){
-    document.getElementById("bk-daysub").textContent=`${b.n} is closed on Sundays.`;
-    document.getElementById("bk-slots").innerHTML="";
+  const head=document.getElementById("bk-dayhead"),
+        sub=document.getElementById("bk-daysub"),
+        box=document.getElementById("bk-slots");
+  const open=slotsFor(b,bkPick);
+
+  if(open===null){                                   /* no calendar at all */
+    const hrs=hoursFor(b,bkPick);
+    head.textContent="No openings on "+longDate(bkPick);
+    if(!hrs){ sub.textContent=`${b.n} is closed on Sundays.`; box.innerHTML=""; return; }
+    sub.textContent=`These are the hours ${b.n} would normally work. None are bookable yet.`;
+    box.innerHTML=hrs.map(t=>`<span class="slot" aria-disabled="true">${t}</span>`).join("");
     return;
   }
-  document.getElementById("bk-daysub").textContent=
-    `These are the hours ${b.n} would normally work. None are bookable yet.`;
-  document.getElementById("bk-slots").innerHTML=
-    hrs.map(t=>`<span class="slot" aria-disabled="true">${t}</span>`).join("");
+  if(!open.length){                                  /* a day they don't work */
+    head.textContent="Closed on "+longDate(bkPick);
+    sub.textContent=`${b.n} doesn't work that day.`;
+    box.innerHTML="";
+    return;
+  }
+  const freeList=open.filter(t=>isOpen(b,bkPick,t));
+  head.textContent=(freeList.length?freeList.length+" open on ":"Fully booked on ")+longDate(bkPick);
+  sub.textContent=freeList.length
+    ? "Tap a time to book it."
+    : `Every slot on this day is taken. Try another date.`;
+  box.innerHTML=open.map(t=>{
+    const free=isOpen(b,bkPick,t);
+    return free
+      ? `<button class="slot free" data-t="${esc(t)}" onclick="chooseSlot('${esc(t)}')">${t}</button>`
+      : `<span class="slot booked" aria-disabled="true" title="Already booked">${t}</span>`;
+  }).join("");
 }
 
-function backToResults(){ showScreen("results"); navOn("clients"); }
+let bkSlot=null;
+function cancelPick(){
+  bkSlot=null;
+  const c=document.getElementById("bk-confirm"), a=document.getElementById("bk-actions");
+  if(c) c.style.display="none";
+  if(a) a.style.display="";
+  document.querySelectorAll(".slot.free.on").forEach(e=>e.classList.remove("on"));
+}
+function chooseSlot(t){
+  const b=shown[bkIndex]; if(!b||!bkPick) return;
+  bkSlot=t;
+  document.querySelectorAll(".slot.free").forEach(e=>e.classList.toggle("on",e.dataset.t===t));
+  document.getElementById("cf-who").textContent=b.n;
+  document.getElementById("cf-when").textContent=longDate(bkPick)+" at "+t;
+  document.getElementById("cf-price").textContent="$"+b.p;
+  const nm=document.getElementById("cf-name"), em=document.getElementById("cf-email");
+  if(account&&account.name){ nm.value=account.name; em.value=account.email||""; }
+  const note=document.getElementById("cf-note");
+  note.textContent="Auto-renew holds the same slot each cycle. You can cancel any one of them.";
+  note.style.color="";
+  document.getElementById("bk-actions").style.display="none";
+  document.getElementById("bk-confirm").style.display="";
+}
+function confirmBooking(){
+  const b=shown[bkIndex]; if(!b||!bkPick||!bkSlot) return;
+  const note=document.getElementById("cf-note");
+  const name=val("cf-name"), email=val("cf-email");
+  flag("cf-name",!name); flag("cf-email",!email);
+  if(!name||!email){
+    note.textContent = !name&&!email ? "Please add your name and an email so they can reach you."
+                     : !name ? "Please add your name." : "Please add an email.";
+    note.style.color="#fca5a5";
+    document.getElementById(!name?"cf-name":"cf-email").focus();
+    return;
+  }
+  if(!isOpen(b,bkPick,bkSlot)){
+    note.textContent="That slot was taken while you were filling this in. Pick another.";
+    note.style.color="#fca5a5";
+    return;
+  }
+  if(!account||!account.name) account={name:name,email:email};
+  else { account.name=name; account.email=email; }
+  const repeat=val("cf-repeat")||"none";
+  RESERVATIONS.push({id:seq++, who:name, email:email, bn:b.n, ba:b.a, bt:TYPE[b.t],
+                     price:b.p, date:iso(bkPick), time:bkSlot, status:"booked", repeat:repeat});
+  cancelPick();
+  pickDay(bkPick.getDate());
+  renderAccount();
+  openAccount(true);
+}
+function backToResults(){
+  if(proMsgTo){ proMsgTo=null; showScreen("dash"); navOn("pros"); return; }
+  showScreen("results"); navOn("clients");
+}
 
 /* ============ MESSAGING ============ */
 let msIndex=-1;
 function openMsgFor(i){
   const b=shown[i]; if(!b) return;
-  msIndex=i;
+  msIndex=i; proMsgTo=null;
   document.getElementById("ms-av").textContent=b.i;
   document.getElementById("ms-name").textContent="Message "+b.n;
   document.getElementById("ms-meta").textContent=`${TYPE[b.t]} · ${b.a}`;
@@ -1614,19 +2193,28 @@ function openMsgFor(i){
   setTimeout(()=>t.focus(),40);
 }
 function sendMsg(){
-  const b=shown[msIndex]; if(!b) return;
   const t=document.getElementById("ms-text"), note=document.getElementById("ms-note");
   if(!t.value.trim()){
     note.textContent="Write a message first."; note.style.color="#fca5a5";
     t.style.borderColor="#ef4444"; t.style.boxShadow="0 0 0 3px rgba(239,68,68,.18)";
     t.focus(); return;
   }
-  document.getElementById("ms-doneline").textContent=
-    (account&&account.name ? dot(`${account.name} \u2014 here's what you wrote to ${b.n}`)
-                           : dot(`Here's what you wrote to ${b.n}`));
-  document.getElementById("ms-bubble").textContent=t.value.trim();
+  const body=t.value.trim();
+  if(proMsgTo){                                   /* barber replying to a client */
+    MESSAGES.push({id:seq++, from:(myListing&&myListing.n)||"", to:proMsgTo.email, body:body});
+    document.getElementById("ms-doneline").textContent=
+      dot(`Here's what you wrote to ${proMsgTo.who}`);
+  }else{
+    const b=shown[msIndex]; if(!b) return;
+    MESSAGES.push({id:seq++, from:(account&&account.email)||"", to:b.n, body:body});
+    document.getElementById("ms-doneline").textContent=
+      (account&&account.name ? dot(`${account.name} \u2014 here's what you wrote to ${b.n}`)
+                             : dot(`Here's what you wrote to ${b.n}`));
+  }
+  document.getElementById("ms-bubble").textContent=body;
   document.getElementById("ms-form").style.display="none";
   document.getElementById("ms-done").style.display="";
+  if(proMsgTo) renderPro(); else renderAccount();
   window.scrollTo(0,0);
 }
 
@@ -1670,6 +2258,10 @@ function submitAd(){
 /* ============ START ============ */
 render("home");
 drawMap();
+(function(){
+  const q=new URLSearchParams(location.search).get("b");
+  if(q) openBySlug(q.toLowerCase());
+})();
 </script>
 </body>
 </html>
