@@ -1619,11 +1619,13 @@ function submitPro(){
   myListing=entry;
   if(!CHAIRS.length){
     CHAIRS = ROLES[role].biz
-      ? [newChair(proName+" — chair 1",kind), newChair(proName+" — chair 2",kind)]
+      ? [newChair(proName+" \u2014 chair 1",kind), newChair(proName+" \u2014 chair 2",kind)]
       : [newChair(proName,kind)];
     scChair=CHAIRS[0].id; edChair=CHAIRS[0].id;
   }
+  entry.chairs=CHAIRS;
   renderPro();
+  save();                       /* the profile has to outlive a refresh */
 
   document.getElementById("d-who").textContent=
     `${proName} · ${typeLabel} · ${cityLabel}`;
@@ -1737,6 +1739,7 @@ function renameChair(id,v){
   c.name=v.trim()||c.name;
   RESERVATIONS.forEach(r=>{ if(r.chair===id) r.chairName=c.name; }); save();
   fillChairSelect("sc-chair",scChair); fillChairSelect("ed-chair",edChair);
+  refreshShare();
 }
 function removeChair(id){
   const n=document.getElementById("st-note");
@@ -1989,6 +1992,7 @@ function load(){
       const at=BARBERS.findIndex(b=>b.n===d.listing.n);
       if(at>=0) BARBERS.splice(at,1,d.listing); else BARBERS.push(d.listing);
       myListing=d.listing;
+      if(CHAIRS.length) myListing.chairs=CHAIRS; else if(myListing.chairs) CHAIRS=myListing.chairs;
       scChair=CHAIRS[0]?CHAIRS[0].id:null; edChair=scChair;
     }
     const nav=document.getElementById("nav-account");
@@ -2020,8 +2024,52 @@ function toggleFav(name){
 function favBarbers(){ return FAVS.map(n=>BARBERS.find(b=>b.n===n)).filter(Boolean); }
 
 /* ============ SHAREABLE PROFILE LINKS ============ */
+/* There is no server here, so a shared link has to carry the profile with it.
+   The payload is the listing plus its chairs, packed into the URL. */
 function slugOf(n){return String(n).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");}
-function shareUrl(n){ return location.origin+location.pathname+"?b="+encodeURIComponent(slugOf(n)); }
+function b64enc(s){
+  return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+function b64dec(s){
+  s=String(s).replace(/-/g,"+").replace(/_/g,"/");
+  while(s.length%4) s+="=";
+  return decodeURIComponent(escape(atob(s)));
+}
+function packProfile(b){
+  const payload={
+    n:b.n, t:b.t, a:b.a, p:b.p, lat:b.lat, lng:b.lng, i:b.i, s:b.s,
+    city:b.city||"", bo:b.bo?1:0,
+    chairs:(b.chairs||[]).map(c=>({id:c.id,name:c.name,days:c.days,start:c.start,end:c.end,slot:c.slot,plan:c.plan||{}}))
+  };
+  return b64enc(JSON.stringify(payload));
+}
+function unpackProfile(code){
+  let d; try{ d=JSON.parse(b64dec(code)); }catch(e){ return null; }
+  if(!d||!d.n||typeof d.lat!=="number"||typeof d.lng!=="number") return null;
+  d.shared=1;
+  if(!Array.isArray(d.chairs)) d.chairs=[];
+  return d;
+}
+function shareUrl(n){
+  const b=BARBERS.find(x=>x.n===n);
+  const base=location.origin+location.pathname;
+  if(b&&b.chairs&&b.chairs.length) return base+"?p="+packProfile(b);
+  return base+"?b="+encodeURIComponent(slugOf(n));
+}
+/* open straight onto a profile, from a link, with no quiz in the way */
+function showProfile(b){
+  const at=BARBERS.findIndex(x=>x.n===b.n);
+  if(at>=0) BARBERS.splice(at,1,Object.assign({},BARBERS[at],b)); else BARBERS.push(b);
+  const i=focusBarber(b.n);
+  if(i<0) return false;
+  openBook(i);
+  return true;
+}
+function openByCode(code){
+  const b=unpackProfile(code);
+  if(!b) return false;
+  return showProfile(b);
+}
 function openBySlug(slug){
   const b=BARBERS.find(x=>slugOf(x.n)===slug);
   if(!b) return false;
@@ -2029,6 +2077,10 @@ function openBySlug(slug){
   if(i<0) return false;
   openBook(i);
   return true;
+}
+function refreshShare(){
+  const sh=document.getElementById("sh-url");
+  if(sh&&myListing) sh.value=shareUrl(myListing.n);
 }
 function copyShare(){
   const n=myListing&&myListing.n; if(!n) return;
@@ -2213,6 +2265,8 @@ function openPay(back){
 }
 function payBoost(){
   boost=true;
+  if(myListing){ if(boost) myListing.bo=1; else delete myListing.bo; }
+  save();
   document.getElementById("pay-form").style.display="none";
   document.getElementById("pay-done").style.display="";
   window.scrollTo(0,0);
@@ -2250,7 +2304,7 @@ function slotLabel(mins){
   return `${h12}:${String(mm).padStart(2,"0")} ${ampm}`;
 }
 /* only the pro who registered has chairs in this build */
-function chairsOf(b){ return (b&&b.mine&&CHAIRS.length) ? CHAIRS : null; }
+function chairsOf(b){ return (b&&b.chairs&&b.chairs.length) ? b.chairs : null; }
 function chairById(id){ return CHAIRS.find(c=>c.id===Number(id))||null; }
 
 function usualFor(ch,d){
@@ -2594,8 +2648,10 @@ render("home");
 drawMap();
 load();
 (function(){
-  const q=new URLSearchParams(location.search).get("b");
-  if(q) openBySlug(q.toLowerCase());
+  const u=new URLSearchParams(location.search);
+  const code=u.get("p"), slug=u.get("b");
+  if(code){ if(openByCode(code)) return; }
+  if(slug) openBySlug(slug.toLowerCase());
 })();
 </script>
 </body>
