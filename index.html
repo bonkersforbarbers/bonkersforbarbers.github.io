@@ -1383,11 +1383,13 @@ function render(step){
         <button class="btn" onclick="go('boost')">I'm a pro looking for clients</button>
         <button class="btn ghost" onclick="go('ads')">I want to advertise on the app</button>
       </div>
+      ${homeAuthBlock()}
       <div class="bens">
         <span class="ben"><i class="dot"></i>Free for clients</span>
         <span class="ben"><i class="dot"></i>Free for barbers and stylists</span>
         <span class="ben"><i class="dot"></i>Book without phoning around</span>
       </div>`;
+    if(homeAuth) setTimeout(()=>{const e=document.getElementById("h1e"); if(e) e.focus();},40);
     return;
   }
   if(step==="need"){
@@ -2467,6 +2469,61 @@ function importData(ev,noteId){
 let FAVS=[];
 const isFav=n=>FAVS.includes(n);
 function cssEsc(s){return String(s).replace(/"/g,'\\"');}
+let homeAuth=false;
+/* Signing in needs the email, not the name: two people can share a name,
+   and the password belongs to the email. */
+function homeAuthBlock(){
+  if(session&&session.access_token&&account&&account.name){
+    return `<p class="hint" style="margin-top:24px">Signed in as <strong>${esc(account.name)}</strong>
+      <button class="linky" onclick="openAccount()">My account</button>${
+      myListing?`<button class="linky" onclick="go('dash')">My dashboard</button>`:``}
+      <button class="linky" onclick="signOut()">Sign out</button></p>`;
+  }
+  if(!homeAuth){
+    return `<p class="hint" style="margin-top:24px">Already have an account?
+      <button class="linky" onclick="toggleHomeAuth(true)">Sign in</button></p>`;
+  }
+  return `
+    <div class="panel" style="margin:24px auto 0;width:100%;max-width:380px;text-align:left">
+      <div class="fields">
+        <div><label for="h1e">Email</label><input id="h1e" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <div><label for="h1p">Password</label><input id="h1p" type="password" autocomplete="current-password" placeholder="Your password" onkeydown="if(event.key==='Enter')homeSignIn()"></div>
+      </div>
+      <button class="btn" id="h1go" style="width:100%;margin-top:16px" onclick="homeSignIn()">Sign in</button>
+      <p class="note" id="h1note">Use the email address you signed up with.</p>
+      <button class="linky" onclick="toggleHomeAuth(false)">Cancel</button>
+    </div>`;
+}
+function toggleHomeAuth(on){ homeAuth=!!on; render("home"); }
+async function homeSignIn(){
+  const note=document.getElementById("h1note"), btn=document.getElementById("h1go");
+  const mail=val("h1e"), pw=val("h1p");
+  const say=(t,bad)=>{ if(note){ note.textContent=t; note.style.color=bad?"#fca5a5":""; } };
+  flag("h1e",!mail); flag("h1p",!pw);
+  if(!mail||!pw){
+    say(!mail?"Please enter your email.":"Please enter your password.",true);
+    const f=document.getElementById(!mail?"h1e":"h1p"); if(f) f.focus();
+    return;
+  }
+  if(btn){ btn.disabled=true; btn.textContent="Signing in\u2026"; }
+  say("");
+  const r=await sbSignIn(mail,pw);
+  if(btn){ btn.disabled=false; btn.textContent="Sign in"; }
+  if(!r.ok){
+    say(r.offline
+      ? "We couldn't reach the server just now. Check your connection and try again."
+      : (r.msg||"That email and password didn't match."), true);
+    return;
+  }
+  account={name:"", email:mail, uid:(session&&session.uid)||null};
+  await syncAll();
+  if(!account.name) account.name=mail.split("@")[0];
+  const nav=document.getElementById("nav-account"); if(nav) nav.style.display="";
+  save();
+  homeAuth=false;
+  render("home");
+  renderAccount();
+}
 function toggleFav(name){
   FAVS = isFav(name) ? FAVS.filter(x=>x!==name) : FAVS.concat(name);
   document.querySelectorAll(`[data-fav="${cssEsc(name)}"]`).forEach(el=>{
