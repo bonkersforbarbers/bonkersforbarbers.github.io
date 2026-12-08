@@ -1161,6 +1161,8 @@ async function sbSignIn(email,pw){
   return {ok:false,msg:sbMsg(r,"That email and password didn't match.")};
 }
 function sbMsg(r,fallback){
+  if(r&&r.status===429)
+    return "That's a lot of sign-ups from this network at once. Wait about a minute and try again \u2014 nothing is wrong with your details.";
   const d=r&&r.data;
   const m=d&&(d.msg||d.error_description||d.message||d.error);
   if(!m) return fallback;
@@ -1233,7 +1235,7 @@ function rebuildBusy(rows){
     if(myListingId&&x.listing_id===myListingId) return;
     const ch=(x.chair==null||x.chair==="")?null:Number(x.chair);
     if(have.has(bn+"|"+ch+"|"+x.date+"|"+x.time)) return;
-    SERVERBUSY.push({bn:bn,chair:ch,date:x.date,time:x.time,
+    SERVERBUSY.push({bn:bn,lid:x.listing_id,chair:ch,date:x.date,time:x.time,
                      status:"booked",repeat:x.repeat||"none"});
   });
 }
@@ -2108,7 +2110,7 @@ function renameChair(id,v){
 function removeChair(id){
   const n=document.getElementById("st-note");
   if(CHAIRS.length<2){ n.textContent="You need at least one chair."; n.style.color="#fca5a5"; return; }
-  const held=live().filter(r=>myListing&&r.bn===myListing.n&&r.chair===id).length;
+  const held=live().filter(r=>sameList(r,myListing)&&r.chair===id).length;
   if(held){ n.textContent=`That barber has ${held} booking${held>1?"s":""}. Cancel ${held>1?"them":"it"} first.`;
             n.style.color="#fca5a5"; return; }
   CHAIRS=CHAIRS.filter(c=>c.id!==id);
@@ -2258,7 +2260,7 @@ function edRender(){
   const c=chairById(edChair); if(!edPick||!c) return;
   const key=iso(edPick);
   const open=chairSlots(c,edPick);
-  const taken=takenFor(myListing.n,c.id,key);
+  const taken=takenFor(myListing,c.id,key);
   const edited=Object.prototype.hasOwnProperty.call(c.plan,key);
   document.getElementById("ed-head").textContent=`${c.name} — ${longDate(edPick)}`;
   document.getElementById("ed-sub").textContent = open.length
@@ -2283,7 +2285,7 @@ function edEnsure(){
 }
 function edToggle(t){
   const e=edEnsure(), n=document.getElementById("ed-note");
-  if(takenFor(myListing.n,e.c.id,e.key).has(t)){
+  if(takenFor(myListing,e.c.id,e.key).has(t)){
     n.textContent=`${t} is booked. Cancel that appointment first.`; n.style.color="#fca5a5"; n.dataset.keep="1";
     edRender(); return;
   }
@@ -2304,7 +2306,7 @@ function edAdd(){
 function edAllDay(){ const e=edEnsure(); e.c.plan[e.key]=usualFor(e.c,edPick).slice(); edAfter(); }
 function edCloseDay(){
   const e=edEnsure(), n=document.getElementById("ed-note");
-  const taken=takenFor(myListing.n,e.c.id,e.key);
+  const taken=takenFor(myListing,e.c.id,e.key);
   if(taken.size){
     n.textContent=`${e.c.name} has ${taken.size} booking${taken.size>1?"s":""} that day. Cancel ${taken.size>1?"them":"it"} first.`;
     n.style.color="#fca5a5"; n.dataset.keep="1"; edRender(); return;
@@ -2792,12 +2794,19 @@ function hoursFor(b,d){
   return out;
 }
 function live(){ return RESERVATIONS.filter(r=>r.status==="booked").concat(SERVERBUSY); }
-function takenFor(bn,chairId,dateIso){
-  return new Set(live().filter(r=>r.bn===bn&&r.chair===chairId&&r.date===dateIso).map(r=>r.time));
+/* Two people can register under the same name, so a booking belongs to a
+   listing by its id wherever we have one, and only falls back to the name. */
+function sameList(r,b){
+  if(!b) return false;
+  if(b.sid&&r.lid) return r.lid===b.sid;
+  return r.bn===b.n;
+}
+function takenFor(b,chairId,dateIso){
+  return new Set(live().filter(r=>sameList(r,b)&&r.chair===chairId&&r.date===dateIso).map(r=>r.time));
 }
 /* a repeating reservation also blocks the slots it will occupy later */
-function futureHolds(bn,chairId,dateIso,time){
-  return live().some(r=>r.bn===bn&&r.chair===chairId&&r.time===time&&r.repeat&&r.repeat!=="none"&&(()=>{
+function futureHolds(b,chairId,dateIso,time){
+  return live().some(r=>sameList(r,b)&&r.chair===chairId&&r.time===time&&r.repeat&&r.repeat!=="none"&&(()=>{
     const start=fromIso(r.date), want=fromIso(dateIso);
     if(want<=start) return false;
     const weeks=Math.round((want-start)/(7*864e5));
@@ -2807,8 +2816,8 @@ function futureHolds(bn,chairId,dateIso,time){
 function chairFree(b,ch,d,time){
   if(!chairSlots(ch,d).includes(time)) return false;
   const key=iso(d);
-  if(takenFor(b.n,ch.id,key).has(time)) return false;
-  return !futureHolds(b.n,ch.id,key,time);
+  if(takenFor(b,ch.id,key).has(time)) return false;
+  return !futureHolds(b,ch.id,key,time);
 }
 /* which chairs could take this time */
 function freeChairsAt(b,d,time,only){
