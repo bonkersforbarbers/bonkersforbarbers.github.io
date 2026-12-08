@@ -1716,7 +1716,12 @@ function fitView(){
 
 function renderWho(){
   const el=document.getElementById("r-who"); if(!el) return;
-  if(account&&account.name){ el.textContent="Signed in as "+account.name; el.style.display=""; }
+  if(account&&account.name){
+    /* only claim they are signed in if the server actually knows about them */
+    el.textContent=(session&&session.access_token)
+      ? "Signed in as "+account.name
+      : account.name+" \u2014 saved on this device only";
+    el.style.display=""; }
   else if(account==="guest"){ el.textContent="Browsing as guest"; el.style.display=""; }
   else { el.style.display="none"; }
 }
