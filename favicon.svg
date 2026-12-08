@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="Bonkers for Barbers">
+  <rect width="48" height="48" rx="11" fill="#0b1f4b"/>
+  <rect x="2.6" y="2.6" width="42.8" height="42.8" rx="9" fill="none" stroke="#3b82f6" stroke-width="2.6"/>
+  <path d="M15 33L33 15M16 16l17 17" stroke="#eaf0ff" stroke-width="3.3" stroke-linecap="round"/>
+  <circle cx="16" cy="16" r="3.8" fill="#1d4ed8" stroke="#eaf0ff" stroke-width="2.2"/>
+  <circle cx="16" cy="32.8" r="3.8" fill="#1d4ed8" stroke="#eaf0ff" stroke-width="2.2"/>
+</svg>
