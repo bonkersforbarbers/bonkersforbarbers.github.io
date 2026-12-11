@@ -288,6 +288,7 @@ textarea{width:100%;background:#0b1430;border:1px solid var(--line);color:var(--
   font-size:15px;padding:13px 14px;border-radius:11px;outline:none;resize:vertical;min-height:140px;
   line-height:1.6;transition:border-color .15s,box-shadow .15s}
 textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.17)}
+.opt{color:var(--mut2);font-weight:500}
 .bubble{background:#0b1430;border:1px solid var(--line);border-radius:14px;border-top-left-radius:4px;
   padding:14px 16px;font-size:15px;line-height:1.6;white-space:pre-wrap}
 @media(max-width:760px){.calwrap{grid-template-columns:1fr}}
@@ -326,6 +327,7 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
       <button id="nav-clients" onclick="go('clients')">For Clients</button>
       <button id="nav-pros" onclick="go('pros')">For Pros</button>
       <button id="nav-partners" onclick="go('partners')">Partners</button>
+      <button id="nav-contact" onclick="go('contact')">Contact</button>
       <button id="nav-account" onclick="openAccount()" style="display:none">My account</button>
     </nav>
   </div>
@@ -752,10 +754,10 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
       <p class="note" id="ad-note">No payment is taken and no ad goes live from this form.</p>
     </div>
     <div class="panel" id="ad-done" style="display:none">
-      <h3>You're on the list</h3>
+      <h3 id="ad-done-head">One more step</h3>
       <p class="muted" style="margin-top:10px" id="ad-done-line"></p>
       <div id="ad-summary" style="margin-top:14px"></div>
-      <p class="note">We're not selling ad space yet. Ads open once there are enough barbers and clients in a city to be worth your money, and we'll email you before that happens. Nothing has been charged.</p>
+      <p class="note">We're not selling ad space yet. Ads open once there are enough barbers and clients in a city to be worth your money, and once we have your email we'll let you know before that happens. Nothing has been charged.</p>
       <div class="stack" style="margin-top:8px"><button class="btn ghost" onclick="go('home')">Back to the start</button></div>
     </div>
     <div style="text-align:center"><button class="back" onclick="go('home')">&larr; Back</button></div>
@@ -764,6 +766,27 @@ textarea:focus{border-color:var(--blue3);box-shadow:0 0 0 3px rgba(59,130,246,.1
 </section>
 
 <!-- ============ PARTNERS ============ -->
+<section id="s-contact" class="screen">
+  <div class="wrap" style="padding-top:44px;max-width:560px">
+    <h2>Get in touch</h2>
+    <p class="sub" style="margin-top:12px">Leave your email and we'll get back to you.</p>
+    <div class="panel" style="margin-top:26px" id="ct-form">
+      <div class="fields">
+        <div><label for="ct-email">Your email</label><input id="ct-email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <div><label for="ct-name">Your name <span class="opt">(optional)</span></label><input id="ct-name" type="text" placeholder="So we know who we're replying to"></div>
+        <div><label for="ct-msg">What's it about? <span class="opt">(optional)</span></label><textarea id="ct-msg" rows="4" placeholder="A barber wanting to join, a question, anything at all"></textarea></div>
+      </div>
+      <button class="btn" id="ct-go" style="width:100%;margin-top:18px" onclick="sendContact()">Send</button>
+      <p class="note" id="ct-note">Send opens your own email app with this ready to go. We'll only use your email to reply.</p>
+    </div>
+    <div class="panel" style="margin-top:26px;display:none" id="ct-done">
+      <h3 id="ct-donehead">Almost there</h3>
+      <p class="muted" style="margin-top:9px" id="ct-doneline"></p>
+      <button class="btn ghost" style="margin-top:18px" onclick="resetContact()">Send another</button>
+    </div>
+  </div>
+</section>
+
 <section id="s-partners" class="screen">
   <div class="wrap" style="padding-top:44px">
     <h2>Partner with us</h2>
@@ -1363,12 +1386,12 @@ let boost=null;         /* true | false */
 let role=null;          /* barber | stylist | shop | salon */
 let proName="";
 
-const SCREENS=["home","results","signup","dash","pay","book","msg","account","ads","partners"];
+const SCREENS=["home","results","signup","dash","pay","book","msg","account","ads","partners","contact"];
 function showScreen(id){
   SCREENS.forEach(s=>document.getElementById("s-"+s).classList.toggle("on",s===id));
   window.scrollTo(0,0);
 }
-function navOn(k){["home","clients","pros","partners","account"].forEach(n=>
+function navOn(k){["home","clients","pros","partners","contact","account"].forEach(n=>
   document.getElementById("nav-"+n).classList.toggle("on",n===k));}
 
 /* ============ QUIZ (changes in place) ============ */
@@ -1379,6 +1402,7 @@ function go(where){
   if(where==="signup"){showScreen("signup");navOn("pros");return;}
   if(where==="ads"){resetAd();showScreen("ads");navOn("partners");return;}
   if(where==="partners"){showScreen("partners");navOn("partners");return;}
+  if(where==="contact"){resetContact();showScreen("contact");navOn("contact");return;}
   showScreen("home");
   navOn(["clients","need","account","accountform","loc"].includes(where)?"clients":["pros","boost","boostinfo","role"].includes(where)?"pros":"home");
   render(where);
@@ -2483,6 +2507,47 @@ function importData(ev,noteId){
 let FAVS=[];
 const isFav=n=>FAVS.includes(n);
 function cssEsc(s){return String(s).replace(/"/g,'\\"');}
+/* ---------- contact page ---------- */
+function resetContact(){
+  ["ct-email","ct-name","ct-msg"].forEach(id=>{
+    const e=document.getElementById(id); if(e){ e.value=""; flag(id,false); } });
+  const f=document.getElementById("ct-form"), d=document.getElementById("ct-done");
+  if(f) f.style.display=""; if(d) d.style.display="none";
+  const n=document.getElementById("ct-note");
+  if(n){ n.textContent="We'll only use your email to reply to you."; n.style.color=""; }
+  const b=document.getElementById("ct-go"); if(b){ b.disabled=false; b.textContent="Send"; }
+}
+const CONTACT_TO="marcellovallefuoco@ucmerced.edu";
+function sendContact(){
+  const note=document.getElementById("ct-note"), btn=document.getElementById("ct-go");
+  const mail=val("ct-email");
+  const say=(t,bad)=>{ if(note){ note.textContent=t; note.style.color=bad?"#fca5a5":""; } };
+  const looksLikeEmail=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail);
+  flag("ct-email",!looksLikeEmail);
+  if(!looksLikeEmail){
+    say(mail?"That doesn't look like an email address.":"Please add your email so we can reply.",true);
+    const e=document.getElementById("ct-email"); if(e) e.focus();
+    return;
+  }
+  const name=val("ct-name"), msg=val("ct-msg");
+  const subject="Bonkers for Barbers"+(name?" \u2014 "+name:"");
+  const lines=["Reply to: "+mail];
+  if(name) lines.push("Name: "+name);
+  lines.push("", msg||"");
+  /* hand it to the visitor's own mail app: nothing is stored here, and
+     nothing is claimed to have been sent until they press send there */
+  try{
+    window.location.href="mailto:"+CONTACT_TO
+      +"?subject="+encodeURIComponent(subject)
+      +"&body="+encodeURIComponent(lines.join("\n"));
+  }catch(e){}
+  const f=document.getElementById("ct-form"), d=document.getElementById("ct-done");
+  if(f) f.style.display="none";
+  if(d) d.style.display="";
+  const line=document.getElementById("ct-doneline");
+  if(line) line.innerHTML="Your email app should have opened with this message ready \u2014 press send there and it reaches us. "
+    +"If nothing opened, write to <strong>"+esc(CONTACT_TO)+"</strong> instead.";
+}
 let homeAuth=false;
 /* Signing in needs the email, not the name: two people can share a name,
    and the password belongs to the email. */
@@ -3197,9 +3262,19 @@ function submitAd(){
   }
   const biz=val("a1"), who=val("a2")||"\u2014", mail=val("a3"),
         sells=val("a4"), where=val("a5"), budget=val("a6"), areas=val("a7")||"\u2014";
-  document.getElementById("ad-done-line").textContent =
-    (who!=="\u2014" ? `Thanks ${who} \u2014 ` : "")
-    + (who!=="\u2014" ? `we've got ` : `We've got `) + `${biz} down for advertising on Bonkers for Barbers.`;
+  /* hand the details to their own mail app: nothing is stored on this site,
+     so we don't tell them they're on a list that doesn't exist */
+  const adLines=["Business: "+biz, "Contact: "+who, "Email: "+mail, "Sells: "+sells,
+                 "Placement: "+where, "Budget: "+budget, "Areas: "+areas];
+  try{
+    window.location.href="mailto:"+CONTACT_TO
+      +"?subject="+encodeURIComponent("Bonkers for Barbers \u2014 advertising interest from "+biz)
+      +"&body="+encodeURIComponent(adLines.join("\n"));
+  }catch(e){}
+  document.getElementById("ad-done-line").innerHTML =
+    (who!=="\u2014" ? `Thanks ${esc(who)} \u2014 your` : "Your")
+    + ` email app should have opened with these details ready. Press send there and we'll have them.`
+    + ` If nothing opened, email <strong>${esc(CONTACT_TO)}</strong>.`;
   document.getElementById("ad-summary").innerHTML=`
     <div class="rowline"><span class="muted">Business</span><span>${esc(biz)}</span></div>
     <div class="rowline"><span class="muted">Contact</span><span>${esc(mail)}</span></div>
