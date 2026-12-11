@@ -154,8 +154,11 @@ h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
 .bbadge{position:absolute;top:10px;right:10px;z-index:2;font-size:10.5px;font-weight:800;letter-spacing:.06em;
   text-transform:uppercase;background:var(--blue);color:#fff;padding:4px 9px;border-radius:999px;
   box-shadow:0 3px 10px rgba(0,0,0,.45)}
-.thumb{height:122px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#13224a,#0b1534)}
-.thumb span{font-size:30px;font-weight:800;color:rgba(255,255,255,.3);letter-spacing:.04em}
+.thumb{height:122px;position:relative;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#13224a,#0b1534);overflow:hidden}
+.thumb .bnr{position:absolute;inset:0;width:100%;height:100%;display:block}
+.thumb span{position:relative;font-size:30px;font-weight:800;color:rgba(255,255,255,.72);
+  letter-spacing:.04em;text-shadow:0 2px 10px rgba(0,0,0,.55)}
 .cbody{padding:16px 18px 18px}
 .addr{color:var(--mut);font-size:13.5px;margin-top:5px}
 .meta{display:flex;align-items:baseline;gap:10px;margin-top:12px}
@@ -1784,7 +1787,7 @@ function renderResults(){
       <article class="card ${i===selected?'sel':''}${b.mine?' minecard':b.bo?' boosted':''}" id="card${i}">
         ${b.mine?'<span class="mbadge">Your listing</span>':b.bo?'<span class="bbadge">Boosted</span>':''}
         <button class="fav ${b.mine?'':''}" data-fav="${esc(b.n)}" aria-pressed="false" title="Save to favourites" onclick="event.stopPropagation();toggleFav('${esc(b.n).replace(/'/g,"\\'")}')"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 20.3 4.6 13a4.6 4.6 0 1 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 1 1 19.4 13z"/></svg></button>
-        <div class="thumb"><span>${esc(b.i)}</span></div>
+        <div class="thumb">${bannerFor(b.n)}<span>${esc(b.i)}</span></div>
         <div class="cbody">
           <h3>${esc(b.n)}</h3>
           <p class="addr">${esc(b.a)}</p>
@@ -1833,7 +1836,7 @@ function nearestTo(){
       <article class="card${b.mine?' minecard':b.bo?' boosted':''}" id="card${i}">
         ${b.mine?'<span class="mbadge">Your listing</span>':b.bo?'<span class="bbadge">Boosted</span>':''}
         <button class="fav ${b.mine?'':''}" data-fav="${esc(b.n)}" aria-pressed="false" title="Save to favourites" onclick="event.stopPropagation();toggleFav('${esc(b.n).replace(/'/g,"\\'")}')"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 20.3 4.6 13a4.6 4.6 0 1 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 1 1 19.4 13z"/></svg></button>
-        <div class="thumb"><span>${esc(b.i)}</span></div>
+        <div class="thumb">${bannerFor(b.n)}<span>${esc(b.i)}</span></div>
         <div class="cbody">
           <h3>${esc(b.n)}</h3>
           <p class="addr">${esc(b.a)}</p>
@@ -2548,6 +2551,54 @@ function sendContact(){
   if(line) line.innerHTML="Your email app should have opened with this message ready \u2014 press send there and it reaches us. "
     +"If nothing opened, write to <strong>"+esc(CONTACT_TO)+"</strong> instead.";
 }
+/* ---------- banner artwork ----------
+   Drawn here rather than fetched: no outside images, nothing to load, and
+   every listing keeps the same banner because it comes from its name. */
+function hashOf(str){
+  let h=2166136261>>>0;
+  for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619)>>>0; }
+  return h;
+}
+function bannerFor(name){
+  const h=hashOf(name||""), hm=hashOf("m:"+name), hh=hashOf("h:"+name), hr=hashOf("r:"+name);
+  const hue=200+(hh%52);                 /* blue through indigo, stays in palette */
+  const warm=hh%4===0;                   /* a few get a barber-pole red */
+  const sh=warm?10:hue+(hh%2?22:-26);
+  const motif=hm%5, rot=-32+(hr%22);
+  const stripe=`hsl(${sh} ${warm?72:58}% ${warm?52:58}%)`;
+  const uid="b"+h.toString(36);
+  const shapes=[
+    `<g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round">
+       <path d="M44 28 L156 102"/><path d="M44 102 L156 28"/>
+       <circle cx="38" cy="22" r="13"/><circle cx="38" cy="108" r="13"/></g>`,
+    `<g fill="#fff"><rect x="22" y="30" width="156" height="21" rx="8"/>
+       ${Array.from({length:9},(_,i)=>`<rect x="${30+i*17}" y="51" width="8" height="48" rx="4"/>`).join("")}</g>`,
+    `<g><clipPath id="cp${uid}"><rect x="74" y="16" width="42" height="92" rx="8"/></clipPath>
+       <rect x="74" y="16" width="42" height="92" rx="8" fill="#fff"/>
+       <g clip-path="url(#cp${uid})" fill="${stripe}">
+         ${Array.from({length:6},(_,i)=>`<rect x="46" y="${-24+i*26}" width="100" height="13" transform="rotate(36 95 62)"/>`).join("")}
+       </g>
+       <rect x="66" y="2" width="58" height="16" rx="6" fill="#fff"/>
+       <rect x="66" y="106" width="58" height="16" rx="6" fill="#fff"/></g>`,
+    `<g fill="#fff"><rect x="48" y="30" width="68" height="84" rx="16"/>
+       <path d="M48 32 L116 32 L108 10 L56 10 Z"/>
+       <rect x="60" y="48" width="44" height="7" rx="3.5" fill="${stripe}"/></g>`,
+    `<g><circle cx="98" cy="46" r="38" fill="#fff"/>
+       <circle cx="98" cy="46" r="27" fill="${stripe}" opacity=".55"/>
+       <rect x="86" y="80" width="24" height="42" rx="11" fill="#fff"/>
+       <rect x="80" y="110" width="36" height="14" rx="7" fill="${stripe}"/></g>`
+  ];
+  return `<svg class="bnr" viewBox="0 0 400 122" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="g${uid}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="hsl(${hue} 52% 22%)"/><stop offset="1" stop-color="hsl(${hue+14} 58% 11%)"/>
+    </linearGradient></defs>
+    <rect width="400" height="122" fill="url(#g${uid})"/>
+    <g opacity=".085" fill="${stripe}">
+      ${Array.from({length:7},(_,i)=>`<rect x="${-80+i*64}" y="-40" width="22" height="210" transform="rotate(22 200 61)"/>`).join("")}
+    </g>
+    <g transform="translate(196 14) scale(.82) rotate(${rot} 100 61)" opacity=".17">${shapes[motif]}</g>
+  </svg>`;
+}
 let homeAuth=false;
 /* Signing in needs the email, not the name: two people can share a name,
    and the password belongs to the email. */
@@ -2811,7 +2862,7 @@ function renderFavs(){
       <article class="card${b.mine?' minecard':b.bo?' boosted':''}">
         <button class="fav on" data-fav="${esc(b.n)}" aria-pressed="true" title="Remove from favourites"
           onclick="toggleFav('${esc(b.n).replace(/'/g,"\\'")}')"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 20.3 4.6 13a4.6 4.6 0 1 1 6.5-6.5l.9.9.9-.9A4.6 4.6 0 1 1 19.4 13z"/></svg></button>
-        <div class="thumb"><span>${esc(b.i)}</span></div>
+        <div class="thumb">${bannerFor(b.n)}<span>${esc(b.i)}</span></div>
         <div class="cbody">
           <h3>${esc(b.n)}</h3>
           <p class="addr">${esc(b.a)}</p>
